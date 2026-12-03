@@ -114,7 +114,6 @@ function openProfile() {
     ${field(t('homeAddress'), 'address', p.address, 'text', `placeholder="${t('addressPh')}"`)}
     <div class="small muted" id="geoInfo">${p.lat != null ? `📍 ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)} (${(p.country || '').toUpperCase()})` : t('addressHelp')}</div>
     ${select(t('language'), 'lang', [['fi', 'Suomi'], ['en', 'English']], p.lang)}
-    <div class="grid2">${field(t('wakeTime'), 'wake', p.wake, 'time')}${field(t('bedTime'), 'bed', p.bed, 'time')}</div>
     <div class="divider"></div>
     <h2>${t('dataBackup')}</h2>
     <div class="small muted">${t('dataHelp')}</div>
@@ -129,7 +128,7 @@ function openProfile() {
       e.preventDefault();
       const v = formData(form);
       const addrChanged = v.address !== p.address;
-      Object.assign(p, { name: v.name, birthday: v.birthday, gender: v.gender, address: v.address, wake: v.wake, bed: v.bed });
+      Object.assign(p, { name: v.name, birthday: v.birthday, gender: v.gender, address: v.address });
       if (addrChanged && v.address) {
         try { const g = await geocode(v.address); if (g) { p.lat = g.lat; p.lon = g.lon; p.country = g.country; } else toast(t('addressNotFound')); }
         catch { toast(t('offlineAddress')); }

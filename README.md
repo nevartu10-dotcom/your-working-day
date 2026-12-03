@@ -1,13 +1,13 @@
 # Valtra App – Your Working Day
 
-A mobile PWA that supports the farmer through the whole working day, from the morning routine to bedtime.
+A mobile PWA that supports the farmer through the whole working day, from the morning routine to the end of the day.
 It has no build step: plain HTML, CSS and JavaScript modules, so it can be hosted straight from GitHub Pages.
 
 ## Tabs (bottom bar, scrolls sideways)
 
 | Tab | Subpages (scrollable bar above the tabs) | What it does |
 |---|---|---|
-| **Today** | My day · Reminders · Routines | One scrolling page: greeting, sunrise/sunset, weather at your location (rain over the last 3 days and the next rain within 3 days), morning/evening checklist, today's and overdue tasks, reminders, service due, active geofences, farming news for your home country, day summary (tasks done, hours, unbilled €) and a bedtime countdown |
+| **Today** | My day · Reminders · Routines | One scrolling page: greeting, sunrise/sunset, weather at your location (rain over the last 3 days and the next rain within 3 days), morning/evening checklist, today's and overdue tasks, reminders, service due, active geofences, farming news for your home country, day summary (tasks done, hours, unbilled €) |
 | **My farm** | Map · Fields · Tractors · Implements · Find my implement · Training | Map of fields (draw them by tapping, area is calculated in ha), tractors and implements; mark where an implement was left; find it again with a distance/compass arrow and Google Maps navigation; short training courses with a quiz and a printable certificate |
 | **Tasks** | List · Map | Task cards with field, location pin, customer, job to invoice, quantity / area / hours (with a start/stop timer), materials produced (e.g. 40 round bales), notes. "Send invoice" creates an invoice and opens an email to the customer. Tasks appear as pins on the map |
 | **Weather** | Now · Forecast · Spraying | Tap anywhere on the map: current weather, rain for the last 3 days, first rain in the next 3 days, a 7-day forecast, 24 h hourly forecast, and a 48 h spraying-conditions guide |
@@ -18,7 +18,7 @@ It has no build step: plain HTML, CSS and JavaScript modules, so it can be hoste
 | **Places** | Map · List | Saved important locations (dryer, storage, fuel, dealer, buyer, water point, gates…) with one-tap navigation |
 | **Logbook** | Work hours · Spraying · Notes | Clock in/out, weekly and monthly hours, plant-protection spraying records, notes; CSV export |
 
-The **top bar** has the name and slogan, notifications (bell) and the profile/settings page (name, birthday, gender, home address, language FI/EN, wake-up and bedtime, backup export/import).
+The **top bar** has the name and slogan, notifications (bell) and the profile/settings page (name, birthday, gender, home address, language FI/EN, backup export/import).
 
 ## Data & services
 - All user data is stored **only on the device** (localStorage). Use *Profile → Export backup* to save a copy.

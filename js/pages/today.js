@@ -11,7 +11,6 @@ function greeting() {
   const h = new Date().getHours();
   return h < 5 ? t('goodNight') : h < 11 ? t('goodMorning') : h < 17 ? t('goodDay') : h < 22 ? t('goodEvening') : t('goodNight');
 }
-const minutesOf = hm => { const [h, m] = (hm || '00:00').split(':').map(Number); return h * 60 + m; };
 
 function routineCard(kind) {
   const d = store.d, list = d.routines[kind], done = d.routineDone[today()]?.[kind] || [];
@@ -23,8 +22,7 @@ function routineCard(kind) {
 function renderDay(view) {
   const d = store.d, p = d.profile;
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-  const bedMin = minutesOf(p.bed), wakeMin = minutesOf(p.wake);
-  const evening = nowMin >= 16 * 60 || nowMin < wakeMin;
+  const evening = nowMin >= 16 * 60 || nowMin < 4 * 60;
   const todays = d.tasks.filter(x => x.date === today() || (x.status !== 'done' && x.date && x.date < today()))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   const rem = d.reminders.filter(r => !r.done && r.datetime && r.datetime.slice(0, 10) <= today()).sort((a, b) => a.datetime.localeCompare(b.datetime));
@@ -35,14 +33,13 @@ function renderDay(view) {
   const unbilled = d.tasks.filter(x => x.status === 'done' && !x.invoiceId).reduce((s, x) => s + taskTotal(x), 0);
   const runningTimers = d.tasks.filter(x => x.timerStart);
   const activeFences = d.geofences.filter(f => f.active);
-  const minsToBed = (bedMin - nowMin + 1440) % 1440;
 
   view.innerHTML = `<div class="page">
     <div class="card">
       <div class="muted small">${esc(fmtDate(today(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
       <h1 style="margin:4px 0 0">${greeting()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}</h1>
       <div class="redline"></div>
-      <div class="row wrap small muted" id="sunLine">⏰ ${t('wake')} ${esc(p.wake)} · 🛏 ${t('bed')} ${esc(p.bed)}</div>
+      <div class="row wrap small muted" id="sunLine"></div>
       ${!p.address ? `<div class="small" style="margin-top:8px">${t('setHomeHint')} <a href="#" id="setHome">${t('openProfile')}</a></div>` : ''}
     </div>
 
@@ -76,8 +73,6 @@ function renderDay(view) {
       <div class="stat"><div class="v">${money(unbilled)}</div><div class="l">${t('unbilled')}</div></div></div>
       ${unbilled > 0 ? `<button class="btn sm" style="margin-top:10px" id="goInv">${t('createInvoices')} ›</button>` : ''}</div>
 
-    ${evening ? `<div class="card plain"><div class="row"><div style="font-size:28px">🛏</div><div class="grow"><div class="t">${t('bedtimeIn')} ${Math.floor(minsToBed / 60)} h ${minsToBed % 60} min</div>
-      <div class="s small muted">${t('restWell')}</div></div></div></div>` : ''}
   </div>`;
 
   bindTaskList(view);
@@ -129,7 +124,7 @@ async function loadWeather(view) {
         <div class="stat"><div class="v" style="font-size:14px">${w.firstRain ? `${fmtDate(new Date(w.firstRain.time).toISOString(), { weekday: 'short' })} ${fmtTime(w.firstRain.time)}` : t('noRain3d')}</div><div class="l">${t('nextRain')}</div></div></div>
       ${w.stale ? `<div class="small muted" style="margin-top:6px">${t('offlineData')}</div>` : ''}`;
     const sun = $('#sunLine', view);
-    if (sun && td.sunrise) sun.innerHTML += ` · 🌅 ${fmtTime(td.sunrise)} · 🌇 ${fmtTime(td.sunset)}`;
+    if (sun && td.sunrise) sun.innerHTML = `🌅 ${fmtTime(td.sunrise)} · 🌇 ${fmtTime(td.sunset)}`;
   } catch { card.innerHTML = `<h2>☁ ${t('weatherHere')}</h2><div class="muted small" style="margin-top:8px">${t('weatherFailed')}</div>`; }
 }
 

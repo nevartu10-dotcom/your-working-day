@@ -1,5 +1,5 @@
 // Valtra App service worker: app shell cached for offline use, map tiles cached as you browse.
-const VERSION = 'v1.7.1';
+const VERSION = 'v1.8.0';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v1';
 const TILES = 'tiles-v1';

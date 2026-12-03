@@ -3,7 +3,7 @@ const KEY = 'valtra-app-v1';
 
 const defaults = () => ({
   profile: { name: '', birthday: '', gender: '', address: '', lat: null, lon: null, country: 'fi',
-    lang: (navigator.language || 'fi').toLowerCase().startsWith('fi') ? 'fi' : 'en', wake: '06:00', bed: '22:00' },
+    lang: (navigator.language || 'fi').toLowerCase().startsWith('fi') ? 'fi' : 'en' },
   company: { name: '', businessId: '', address: '', email: '', phone: '', iban: '', bic: '', vat: 25.5, dueDays: 14, nextNumber: 1001 },
   fields: [],
   machines: [],
