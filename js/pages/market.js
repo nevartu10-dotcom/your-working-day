@@ -1,7 +1,7 @@
 import { store, uid } from '../store.js';
 import { t, lang } from '../i18n.js';
 import { $, esc, openSheet, closeSheet, field, formData, num, money, fmtDate, fmtDateTime, today, trendChart, confirmSheet, toast } from '../util.js';
-import { MARKETS, refreshMarkets } from '../services.js';
+import { MARKETS, refreshMarkets, marketServer } from '../services.js';
 import { rerender } from '../app.js';
 
 const SOURCES = [
@@ -20,11 +20,10 @@ const chg = pct => pct == null || !isFinite(pct) ? '' : Math.abs(pct) < 0.05 ? '
 // ---------- Live markets ----------
 function renderMarkets(view) {
   const M = store.d.market;
-  if (!M.apiKey) {
+  if (!M.apiKey && !marketServer()) {
     view.innerHTML = `<div class="page"><h1>${t('sub_markets')}</h1>
-      <div class="card"><h3>${t('connectMarket')}</h3><div class="small muted" style="margin:8px 0 12px;line-height:1.5">${t('marketKeyHelp')}</div>
-      <button class="btn primary block" id="setKey">${t('enterApiKey')}</button>
-      <a class="btn block" style="margin-top:8px;justify-content:center" href="https://api-ninjas.com" target="_blank" rel="noopener">${t('getFreeKey')} ↗</a></div>
+      <div class="card"><h3>${t('connectMarket')}</h3><div class="small muted" style="margin:8px 0 12px;line-height:1.5">${t('marketServerHelp')}</div>
+      <button class="btn primary block" id="setKey">${t('apiKeySettings')}</button></div>
       ${sourcesCard()}</div>`;
     $('#setKey', view).onclick = keySheet;
     return;
@@ -49,7 +48,7 @@ function renderMarkets(view) {
     }).join('')}
     <div class="small muted" style="margin:4px 0 12px;line-height:1.5">${t('marketDisclaimer')}</div>
     <button class="btn block" id="keyBtn">${t('apiKeySettings')}</button>
-    ${sourcesCard()}<div class="small muted" style="text-align:center;margin-top:10px">${t('dataBy')} <a href="https://api-ninjas.com" target="_blank" rel="noopener">API Ninjas</a> · ${t('fxBy')}</div></div>`;
+    ${sourcesCard()}<div class="small muted" style="text-align:center;margin-top:10px">${t('dataBy')} <a href="https://api-ninjas.com" target="_blank" rel="noopener">API Ninjas</a> · ${t('fxBy')}${marketServer() ? ' · Cloudflare' : ''}</div></div>`;
   const doRefresh = async force => {
     try { await refreshMarkets(force); }
     catch (e) { if (e.message === 'nokey') return; if (e.message !== 'badkey') toast(t('marketFailed')); }
@@ -90,17 +89,20 @@ function marketDetail(id, range = '3m') {
 function keySheet() {
   const M = store.d.market;
   openSheet(t('apiKeySettings'), `<form class="form" id="kf">
+    <div class="small muted" style="line-height:1.5">${t('marketServerHelp')}</div>
+    ${field(t('marketServerUrl'), 'serverUrl', M.serverUrl || marketServer(), 'url', 'placeholder="https://valtra-app-markets.….workers.dev" autocomplete="off"')}
+    <div class="divider"></div>
     <div class="small muted" style="line-height:1.5">${t('marketKeyHelp')}</div>
-    ${field('API key', 'key', M.apiKey, 'text', 'autocomplete="off" spellcheck="false"')}
+    ${field(t('ownApiKey'), 'key', M.apiKey, 'text', 'autocomplete="off" spellcheck="false"')}
     <a class="small" href="https://api-ninjas.com" target="_blank" rel="noopener">${t('getFreeKey')} ↗</a>
-    <div class="sheet-actions">${M.apiKey ? `<button type="button" class="btn danger" id="kDel">${t('delete')}</button>` : ''}<button class="btn primary">${t('save')}</button></div></form>`,
+    <div class="sheet-actions"><button class="btn primary">${t('save')}</button></div></form>`,
   { onMount: s => {
-    $('#kf', s).onsubmit = async e => {
+    $('#kf', s).onsubmit = e => {
       e.preventDefault();
-      M.apiKey = formData(e.target).key; M.error = null; M.lastFetch = 0; store.save(); closeSheet();
+      const v = formData(e.target);
+      M.serverUrl = v.serverUrl; M.apiKey = v.key; M.error = null; M.lastFetch = 0; store.save(); closeSheet();
       rerender();
     };
-    $('#kDel', s)?.addEventListener('click', () => { M.apiKey = ''; store.save(); closeSheet(); rerender(); });
   } });
 }
 

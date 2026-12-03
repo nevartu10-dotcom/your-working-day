@@ -1,7 +1,7 @@
 import { store, uid } from '../store.js';
 import { t, lang } from '../i18n.js';
 import { $, esc, today, fmtDate, fmtTime, fmtDateTime, money, num, getPosition, lastKnown, openSheet, closeSheet, field, formData, toast, hoursFmt } from '../util.js';
-import { getWeather, wmo, getNews, reverseGeocode, MARKETS } from '../services.js';
+import { getWeather, wmo, getNews, reverseGeocode, MARKETS, marketServer } from '../services.js';
 import { serviceStatus } from '../engine.js';
 import { renderTaskRows, bindTaskList, openTaskEditor } from './tasks.js';
 import { taskTotal, taskHours } from '../calc.js';
@@ -102,7 +102,7 @@ function renderDay(view) {
 function marketCard() {
   const M = store.d.market;
   const rows = MARKETS.map(def => ({ def, q: M.items[def.id]?.last })).filter(x => x.q).slice(0, 4);
-  if (!M.apiKey || !rows.length) return '';
+  if ((!M.apiKey && !marketServer()) || !rows.length) return '';
   return `<div class="card"><div class="card-head"><h2>📈 ${t('marketsToday')}</h2><a href="#/market/markets" class="small muted">${t('more')} ›</a></div>
     ${rows.map(({ def, q }) => `<div class="item"><div class="grow">${esc(def.name[lang() === 'fi' ? 1 : 0].replace(/ \(.*\)/, ''))}</div>
       <b>${num(q.price, def.unit === '€/l' ? 3 : 0)} <span class="small muted">${def.unit}</span></b>

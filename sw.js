@@ -1,11 +1,11 @@
 // Valtra App service worker: app shell cached for offline use, map tiles cached as you browse.
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v1';
 const TILES = 'tiles-v1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/store.js', 'js/i18n.js', 'js/util.js', 'js/map.js', 'js/services.js', 'js/engine.js', 'js/calc.js', 'js/invoice-core.js', 'js/training-data.js',
+  'js/app.js', 'js/config.js', 'js/store.js', 'js/i18n.js', 'js/util.js', 'js/map.js', 'js/services.js', 'js/engine.js', 'js/calc.js', 'js/invoice-core.js', 'js/training-data.js',
   'js/pages/today.js', 'js/pages/farm.js', 'js/pages/tasks.js', 'js/pages/weather.js', 'js/pages/invoicing.js', 'js/pages/geofence.js',
   'js/pages/fleet.js', 'js/pages/market.js', 'js/pages/places.js', 'js/pages/logbook.js',
   'icons/icon-192.png', 'icons/icon-512.png',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // APIs: network only (app keeps its own offline copy)
-  if (/open-meteo|nominatim|rss2json|news\.google|api-ninjas|frankfurter/.test(url.host)) return;
+  if (/open-meteo|nominatim|rss2json|news\.google|api-ninjas|frankfurter|workers\.dev/.test(url.host)) return;
   // App shell & libs: stale-while-revalidate
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
     const net = fetch(req).then(res => {

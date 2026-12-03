@@ -1,6 +1,9 @@
 // Online data: weather (Open-Meteo), geocoding (Nominatim), news (Google News RSS via rss2json).
 import { store } from './store.js';
 import { lang } from './i18n.js';
+import { MARKET_SERVER } from './config.js';
+
+export const marketServer = () => (store.d.market.serverUrl || MARKET_SERVER || '').replace(/\/+$/, '');
 
 const cache = new Map();
 async function cachedJson(url, ttlMs) {
@@ -154,8 +157,9 @@ function convert(def, raw, fx) {
 /** Fetch all markets, record one point per settlement date into store.d.market. */
 export async function refreshMarkets(force = false) {
   const M = store.d.market;
-  if (!M.apiKey) throw new Error('nokey');
+  if (!marketServer() && !M.apiKey) throw new Error('nokey');
   if (!force && M.lastFetch && Date.now() - M.lastFetch < 3 * 3600e3) return M;
+  if (marketServer()) return refreshFromServer(M, force);
   const fx = await usdToEur();
   const errors = [];
   for (const def of MARKETS) {
@@ -189,6 +193,28 @@ export async function refreshMarkets(force = false) {
   }
   M.error = errors.length === MARKETS.length ? 'failed' : null;
   M.lastFetch = Date.now();
+  store.save();
+  return M;
+}
+
+/** Preferred: read prices + shared daily history from the Cloudflare Worker. */
+async function refreshFromServer(M, force) {
+  let j;
+  try {
+    const r = await fetch(`${marketServer()}/markets${force ? '?refresh=1' : ''}`);
+    j = await r.json();
+    if (!r.ok) throw new Error(j?.error || 'HTTP ' + r.status);
+  } catch (e) { M.error = 'failed'; store.save(); throw e; }
+  for (const def of MARKETS) {
+    const src = j.items?.[def.id];
+    const item = (M.items[def.id] ||= { history: [] });
+    if (!src?.last) { item.error = src?.error || 'no data'; continue; }
+    item.last = src.last; item.error = null;
+    const byDate = new Map(item.history.map(h => [h.date, h]));
+    for (const h of src.history || []) byDate.set(h.date, h);   // server wins
+    item.history = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-1500);
+  }
+  M.error = null; M.lastFetch = Date.now(); M.serverUpdated = j.updated || null;
   store.save();
   return M;
 }
