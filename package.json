@@ -1,0 +1,11 @@
+{
+  "name": "your-working-day",
+  "private": true,
+  "description": "Valtra App – Your Working Day (static PWA + Cloudflare Worker for market prices)",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  }
+}
