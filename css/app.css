@@ -28,8 +28,9 @@ svg { fill: currentColor; }
   height: calc(var(--top-h) + var(--safe-t)); padding: var(--safe-t) 12px 0 16px;
   display: flex; align-items: center; justify-content: space-between;
   background: var(--bg); border-bottom: 2px solid var(--red); }
-.brand-name { font-weight: 800; font-size: 19px; letter-spacing: .5px; text-transform: uppercase; }
-.brand-slogan { font-size: 11px; color: var(--grey-2); letter-spacing: 1.5px; text-transform: uppercase; }
+.brand { display: flex; flex-direction: column; justify-content: center; }
+.brand-logo { display: block; height: 26px; width: auto; margin-left: -2px; }
+.brand-slogan { font-size: 10px; color: var(--grey-2); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
 .top-actions { display: flex; gap: 4px; }
 .icon-btn { position: relative; width: 42px; height: 42px; border: 0; border-radius: 50%;
   background: transparent; display: grid; place-items: center; cursor: pointer; }
