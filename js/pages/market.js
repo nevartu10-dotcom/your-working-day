@@ -17,6 +17,8 @@ const dayLabel = d => (d === today() ? t('todayLabel') : fmtDate(d));
 const chg = pct => pct == null || !isFinite(pct) ? '' : Math.abs(pct) < 0.05 ? '<span class="small muted">± 0 %</span>' :
   `<span class="small" style="color:${pct >= 0 ? '#fff' : 'var(--red)'}">${pct >= 0 ? '▲' : '▼'} ${num(Math.abs(pct), 1)} %</span>`;
 
+const chg12 = (h, now) => { const r = inRange(h, '1y'); return r.length > 1 && r[0].price ? `<span>${t('vs12mAgo')} ${chg((now - r[0].price) / r[0].price * 100)}</span>` : ''; };
+
 // ---------- Live markets ----------
 function renderMarkets(view) {
   const M = store.d.market;
@@ -43,7 +45,8 @@ function renderMarkets(view) {
         <div class="row spread"><h3 style="margin:0">${esc(L_(def.name))}</h3><span class="chip ${q.date === today() ? 'red' : ''}">${dayLabel(q.date)}</span></div>
         <div class="row" style="align-items:baseline;margin:6px 0 2px"><span style="font-size:28px;font-weight:800">${num(q.price, decimals(def.id))}</span>
           <span class="muted">${def.unit}</span><span class="grow"></span>${chg(pct)}</div>
-        ${trendChart(inRange(h, '3m'), { height: 90, decimals: decimals(def.id), compact: true })}
+        <div class="row spread small muted" style="margin-top:4px"><span>${t('last12m')}</span>${chg12(h, q.price)}</div>
+        ${trendChart(inRange(h, '1y'), { height: 100, decimals: decimals(def.id), compact: true })}
         <div class="small muted">${q.low52 != null ? `52 ${t('wk')}: ${num(q.low52, decimals(def.id))}–${num(q.high52, decimals(def.id))} ${def.unit} · ` : ''}${h.length} ${t('dataPoints')}</div></div>`;
     }).join('')}
     <div class="small muted" style="margin:4px 0 12px;line-height:1.5">${t('marketDisclaimer')}</div>
@@ -61,7 +64,7 @@ function renderMarkets(view) {
   if (!M.lastFetch || Date.now() - M.lastFetch > 3 * 3600e3) doRefresh(false);
 }
 
-function marketDetail(id, range = '3m') {
+function marketDetail(id, range = '1y') {
   const def = MARKETS.find(m => m.id === id), it = store.d.market.items[id], q = it.last;
   const dec = def.unit === '€/l' ? 3 : 2;
   const h = sorted(it.history), hr = inRange(h, range);
@@ -74,7 +77,7 @@ function marketDetail(id, range = '3m') {
     <div class="row" style="gap:6px;margin-bottom:8px">${Object.keys(RANGES).map(r => `<button class="subtab ${r === range ? 'active' : ''}" style="height:30px" data-r="${r}">${t('range_' + r)}</button>`).join('')}
       <span class="grow"></span>${chg(pct)}</div>
     ${hr.length ? trendChart(hr, { height: 190, decimals: dec }) : `<div class="empty">${t('noDataRange')}</div>`}
-    ${h.length < 5 ? `<div class="small muted" style="margin:6px 0">${t('trendBuilds')}</div>` : ''}
+    ${h.length < 30 ? `<div class="small muted" style="margin:6px 0">${t('trendBuilds')}</div>` : ''}
     <table class="inv" style="margin-top:12px">
       ${row(t('previousClose'), q.prevClose != null ? `${num(q.prevClose, dec)} ${def.unit}` : null)}
       ${row(t('change24h'), q.changePct != null ? `${num(q.changePct, 2)} %` : null)}

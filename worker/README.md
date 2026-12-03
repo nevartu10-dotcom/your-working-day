@@ -7,6 +7,9 @@ The app and the price service run as **one Cloudflare Worker** (`your-working-da
 - `GET /markets` returns prices + shared daily history (code: `worker/market-worker.js`).
 - A daily cron (22:30 UTC) fetches settlement prices from API Ninjas and stores them in KV, so the
   trend line grows every day even if nobody opens the app.
+- On first run it backfills **12 months of daily closing prices** from Yahoo Finance (front-month futures:
+  ZW=F, ZO=F, ZC=F, ZS=F, HO=F, BZ=F), converted with each day's ECB rate. If Yahoo fails it retries every 6 h.
+  Force a reload with `/markets?backfill=1`.
 - Prices are converted to €/t (grains), €/l (heating oil) and €/bbl (Brent) with ECB rates (Frankfurter).
 - The API key never reaches the phones.
 
