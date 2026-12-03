@@ -55,6 +55,6 @@ export function invoiceText(inv) {
 
 export function mailtoInvoice(inv) {
   const cu = store.byId('customers', inv.customerId) || {};
-  const subj = `${t('invoice')} ${inv.number} – ${store.d.company.name || 'Valtra App'}`;
+  const subj = `${t('invoice')} ${inv.number} – ${store.d.company.name || 'Valtra'}`;
   return `mailto:${encodeURIComponent(cu.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(invoiceText(inv))}`;
 }

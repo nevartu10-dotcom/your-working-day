@@ -239,7 +239,7 @@ function showCert(c) {
     <div style="margin:14px 0 4px">${t('certifies')}</div><div style="font-size:22px;font-weight:800">${esc(store.d.profile.name || '—')}</div>
     <div style="margin:10px 0 4px">${t('hasCompleted')}</div><div style="font-size:18px;font-weight:700">${esc(L_(c.title))}</div>
     <div style="margin-top:14px;font-size:12px">${fmtDate(p.certifiedAt)} · ID ${esc(p.certId || '')}</div>
-    <div style="margin-top:6px;font-size:11px;color:#666">Valtra App – Your Working Day</div></div>
+    <div style="margin-top:6px;font-size:11px;color:#666">Valtra – Your Working Day</div></div>
     <div class="sheet-actions"><button class="btn" data-close>${t('close')}</button><button class="btn primary" id="pr">🖨 ${t('print')}</button></div>`,
   { onMount: s => $('#pr', s).onclick = () => window.print() });
 }

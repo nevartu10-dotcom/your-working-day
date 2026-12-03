@@ -1,6 +1,6 @@
 {
-  "name": "Valtra App – Your Working Day",
-  "short_name": "Valtra App",
+  "name": "Valtra – Your Working Day",
+  "short_name": "Valtra",
   "description": "Your daily partner on the farm – tasks, weather, fields, machinery, invoicing and geofences.",
   "id": "./",
   "start_url": "./#/today",
