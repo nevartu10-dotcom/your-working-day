@@ -1,0 +1,19 @@
+// Cloudflare Workers config: serves the Valtra App (static files) and the market price API at /markets.
+// Deployed automatically by Cloudflare on every push to main.
+{
+  "name": "your-working-day",
+  "main": "worker/market-worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  // Price history storage – created automatically on the first deploy
+  "kv_namespaces": [{ "binding": "MARKET_KV" }],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://your-working-day.nevartu10.workers.dev,https://nevartu10-dotcom.github.io,http://localhost:8000"
+  },
+  // Fetch and save prices every day at 22:30 UTC (after US grain and energy settlements)
+  "triggers": { "crons": ["30 22 * * *"] }
+  // Secret (add in the dashboard: Settings → Variables and secrets): API_NINJAS_KEY
+}

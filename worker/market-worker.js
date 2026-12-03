@@ -5,7 +5,7 @@
  * Cron trigger  → fetches the latest settlement prices once a day and stores them, so the
  *                 trend line grows every day even if nobody opens the app.
  *
- * Bindings (set in the Cloudflare dashboard or wrangler.toml):
+ * Bindings (see wrangler.jsonc in the repo root):
  *   API_NINJAS_KEY  – secret, your API Ninjas key
  *   MARKET_KV       – KV namespace for price history
  *   ALLOWED_ORIGIN  – optional, e.g. https://nevartu10-dotcom.github.io  (default: *)
@@ -27,8 +27,11 @@ export default {
     const cors = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
-    if (url.pathname === '/' || url.pathname === '/health') return json({ ok: true, service: 'valtra-app-markets' }, 200, cors);
-    if (url.pathname !== '/markets') return json({ error: 'not found' }, 404, cors);
+    if (url.pathname === '/health') return json({ ok: true, service: 'valtra-app-markets' }, 200, cors);
+    if (url.pathname !== '/markets') {
+      // Not an API route: let the static app handle it (only reached when no file matched)
+      return env.ASSETS ? env.ASSETS.fetch(req) : json({ error: 'not found' }, 404, cors);
+    }
     if (!env.API_NINJAS_KEY || !env.MARKET_KV) return json({ error: 'worker not configured (API_NINJAS_KEY / MARKET_KV missing)' }, 500, cors);
 
     let data = await load(env);

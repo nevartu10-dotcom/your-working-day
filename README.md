@@ -37,6 +37,11 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Publish with GitHub Pages
+## Hosting on Cloudflare (current)
+The app runs at **https://your-working-day.nevartu10.workers.dev**. Cloudflare deploys every push to `main`
+using `wrangler.jsonc`: the app files are served as static assets and `/markets` is the price service
+(`worker/`). Files listed in `.assetsignore` are not published. See `worker/README.md` for the API key step.
+
+## Publish with GitHub Pages (alternative)
 Settings → Pages → *Deploy from a branch* → `main` / root. The app will be at `https://<user>.github.io/your-working-day/`.
 When you change files, bump `VERSION` in `sw.js` so installed apps fetch the new version.
