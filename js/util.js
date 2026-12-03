@@ -111,11 +111,31 @@ export function formData(root) {
   return o;
 }
 
-export function sparkline(values, w = 300, h = 40) {
-  if (values.length < 2) return '';
-  const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - 4 - ((v - min) / span) * (h - 8)}`).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#e2001a" stroke-width="2"/></svg>`;
+/** Time-based trend line chart. points: [{date:'YYYY-MM-DD', price:Number}] (any order). */
+let chartSeq = 0;
+export function trendChart(points, { height = 120, decimals = 2, compact = false } = {}) {
+  const pts = points.filter(p => p.date && isFinite(p.price)).map(p => ({ x: new Date(p.date + 'T12:00').getTime(), y: Number(p.price), d: p.date }))
+    .sort((a, b) => a.x - b.x);
+  if (!pts.length) return '';
+  const W = 340, H = height, padL = compact ? 4 : 46, padR = 10, padT = 10, padB = compact ? 6 : 22;
+  let min = Math.min(...pts.map(p => p.y)), max = Math.max(...pts.map(p => p.y));
+  if (min === max) { min -= Math.abs(min) * 0.05 || 1; max += Math.abs(max) * 0.05 || 1; }
+  const pad = (max - min) * 0.1; min -= pad; max += pad;
+  const x0 = pts[0].x, x1 = pts[pts.length - 1].x, xs = x1 - x0 || 1;
+  const X = x => pts.length === 1 ? (padL + W - padR) / 2 : padL + (x - x0) / xs * (W - padL - padR);
+  const Y = y => padT + (1 - (y - min) / (max - min)) * (H - padT - padB);
+  const line = pts.map(p => `${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1], id = 'tg' + (++chartSeq);
+  const area = pts.length > 1 ? `<polygon points="${X(x0).toFixed(1)},${H - padB} ${line} ${X(x1).toFixed(1)},${H - padB}" fill="url(#${id})"/>` : '';
+  const grid = compact ? '' : [max - pad, (max + min) / 2, min + pad].map(v =>
+    `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#2c2c2c" stroke-dasharray="3 4"/>
+     <text x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" fill="#8a8a8a" font-size="11">${num(v, decimals)}</text>`).join('');
+  const xl = compact ? '' : `<text x="${padL}" y="${H - 5}" fill="#8a8a8a" font-size="11">${fmtDate(pts[0].d, { day: 'numeric', month: 'numeric', year: '2-digit' })}</text>
+     <text x="${W - padR}" y="${H - 5}" text-anchor="end" fill="#8a8a8a" font-size="11">${fmtDate(last.d, { day: 'numeric', month: 'numeric', year: '2-digit' })}</text>`;
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" width="100%" role="img">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2001a" stop-opacity=".35"/><stop offset="1" stop-color="#e2001a" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${area}${pts.length > 1 ? `<polyline points="${line}" fill="none" stroke="#e2001a" stroke-width="2.2" stroke-linejoin="round"/>` : ''}
+    <circle cx="${X(last.x).toFixed(1)}" cy="${Y(last.y).toFixed(1)}" r="4.5" fill="#fff" stroke="#e2001a" stroke-width="2.5"/>${xl}</svg>`;
 }
 
 export function download(name, text, type = 'application/json') {

@@ -45,6 +45,7 @@ const defaults = () => ({
   courses: {},
   notifications: [],
   partsList: [],
+  market: { apiKey: '', lastFetch: 0, items: {}, error: null },
   settings: { mapLayer: 'map', partsUrl: 'https://www.valtra.com', dealerEmail: '', newsTopic: '' },
 });
 

@@ -109,3 +109,86 @@ export async function getNews() {
   if (j.status && j.status !== 'ok') throw new Error(j.message || 'news error');
   return { items: (j.items || []).slice(0, 8).map(i => ({ title: i.title, link: i.link, date: i.pubDate, source: i.author || '' })), more: rss.replace('/rss/', '/') };
 }
+
+// ---------- Commodity market data (API Ninjas, free plan = last daily settlement) ----------
+// Prices are US exchange futures; converted to EUR with ECB rates (Frankfurter).
+export const MARKETS = [
+  { id: 'wheat', name: ['Wheat (CBOT futures)', 'Vehnä (CBOT-futuuri)'], unit: '€/t', kg: 27.2155 },
+  { id: 'oat', name: ['Oats (CBOT futures)', 'Kaura (CBOT-futuuri)'], unit: '€/t', kg: 14.5150 },
+  { id: 'corn', name: ['Corn (CBOT futures)', 'Maissi (CBOT-futuuri)'], unit: '€/t', kg: 25.4012 },
+  { id: 'soybean', name: ['Soybeans (CBOT futures)', 'Soijapapu (CBOT-futuuri)'], unit: '€/t', kg: 27.2155 },
+  { id: 'heating_oil', name: ['Heating oil / diesel reference (NYMEX)', 'Lämmitysöljy / diesel-viite (NYMEX)'], unit: '€/l' },
+  { id: 'brent_crude_oil', name: ['Brent crude oil', 'Brent-raakaöljy'], unit: '€/bbl' },
+];
+
+async function usdToEur() {
+  const j = await cachedJson('https://api.frankfurter.app/latest?from=USD&to=EUR', 6 * 3600e3);
+  const r = j?.rates?.EUR;
+  if (!r) throw new Error('fx');
+  return r;
+}
+
+function toDate(u) {
+  if (u == null) return null;
+  const n = Number(u);
+  const d = isFinite(n) ? new Date(n < 1e12 ? n * 1000 : n) : new Date(u);
+  return isNaN(d) ? null : d.toISOString().slice(0, 10);
+}
+
+/** Convert an API Ninjas quote to EUR in the app's unit. */
+function convert(def, raw, fx) {
+  const cur = String(raw.currency_unit || 'USD').toUpperCase();
+  const toMajor = cur.endsWith('X') ? 0.01 : 1; // USX = US cents
+  const toEur = (cur.startsWith('EU') ? 1 : fx) * toMajor;
+  const unit = String(raw.unit || '').toLowerCase();
+  let per = 1; // factor from "per source unit" to "per app unit"
+  if (def.kg && unit.includes('bushel')) per = 1000 / def.kg;
+  else if (def.unit === '€/l' && unit.includes('gallon')) per = 1 / 3.78541;
+  const c = v => (v == null || v === '' ? null : Number(v) * toEur * per);
+  return { price: c(raw.price), prevClose: c(raw.previous_close), high52: c(raw.high_52w), low52: c(raw.low_52w),
+    high24: c(raw.high_24h), low24: c(raw.low_24h), changePct: raw.change_24h_percent != null ? Number(raw.change_24h_percent) : null,
+    date: toDate(raw.updated) || new Date().toISOString().slice(0, 10), contract: raw.futures_contract_month || raw.futures_contract || '',
+    exchange: raw.exchange || '', rawPrice: raw.price, rawUnit: `${raw.currency_unit || ''}/${raw.unit || ''}`, fx };
+}
+
+/** Fetch all markets, record one point per settlement date into store.d.market. */
+export async function refreshMarkets(force = false) {
+  const M = store.d.market;
+  if (!M.apiKey) throw new Error('nokey');
+  if (!force && M.lastFetch && Date.now() - M.lastFetch < 3 * 3600e3) return M;
+  const fx = await usdToEur();
+  const errors = [];
+  for (const def of MARKETS) {
+    try {
+      const r = await fetch(`https://api.api-ninjas.com/v1/commodityprice?name=${def.id}`, { headers: { 'X-Api-Key': M.apiKey } });
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const txt = await r.text();
+        if (/key/i.test(txt)) throw Object.assign(new Error('badkey'), { fatal: true });
+        throw new Error(txt.slice(0, 120) || 'HTTP ' + r.status);
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      let raw = await r.json();
+      if (Array.isArray(raw)) raw = raw[0];
+      if (!raw || raw.price == null) throw new Error('no data');
+      const q = convert(def, raw, fx);
+      const item = (M.items[def.id] ||= { history: [] });
+      item.last = q; item.error = null;
+      item.history = item.history.filter(h => h.date !== q.date);
+      item.history.push({ date: q.date, price: q.price });
+      // add previous close as a point the first time, so the trend line has a start
+      if (item.history.length === 1 && q.prevClose != null) {
+        const d = new Date(q.date + 'T12:00'); d.setDate(d.getDate() - (d.getDay() === 1 ? 3 : 1));
+        item.history.unshift({ date: d.toISOString().slice(0, 10), price: q.prevClose });
+      }
+      item.history = item.history.slice(-1000);
+    } catch (e) {
+      if (e.fatal) { M.error = 'badkey'; store.save(); throw e; }
+      (M.items[def.id] ||= { history: [] }).error = e.message;
+      errors.push(def.id);
+    }
+  }
+  M.error = errors.length === MARKETS.length ? 'failed' : null;
+  M.lastFetch = Date.now();
+  store.save();
+  return M;
+}

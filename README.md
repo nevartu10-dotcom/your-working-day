@@ -14,7 +14,7 @@ It has no build step: plain HTML, CSS and JavaScript modules, so it can be hoste
 | **Invoicing** | Invoices · Jobs & prices · Customers · My company | Jobs priced per unit, by area (ha) or by time (h); materials with prices; customers with contact, address, business ID and e-invoice details; invoices with VAT, Finnish reference number, email, copy, print/PDF and paid status |
 | **Geofence** | Map · Areas · Event log | Circle or drawn areas; for each, choose an alarm on entering, exiting or both. A full-screen pop-up, vibration and sound go off when you cross the line |
 | **Service** | Service · Fuel log · Spare parts | Service reminders by engine hours and/or days, fuel log with l/h consumption, parts webshop link, a parts list emailed to your dealer |
-| **Prices** | – | Commodity price tracker (wheat, barley, oats, rapeseed, milk, fuel oil + your own) with trend lines and links to market price sources |
+| **Prices** | Markets · My prices | **Markets:** today's settlement price for wheat, oats, corn, soybeans, heating oil (a diesel reference) and Brent, in €/t or €/l, with daily change, 52-week range and a trend line (1 M / 3 M / 1 Y / All). **My prices:** your own buyer offers (barley, rapeseed, milk…) with the same trend charts. The Today page shows a market-price card |
 | **Places** | Map · List | Saved important locations (dryer, storage, fuel, dealer, buyer, water point, gates…) with one-tap navigation |
 | **Logbook** | Work hours · Spraying · Notes | Clock in/out, weekly and monthly hours, plant-protection spraying records, notes; CSV export |
 
@@ -24,7 +24,7 @@ The **top bar** has the name and slogan, notifications (bell) and the profile/se
 - All user data is stored **only on the device** (localStorage). Use *Profile → Export backup* to save a copy.
 - Weather: [Open-Meteo](https://open-meteo.com) (free, no key). Address lookup: OpenStreetMap Nominatim. Map: OpenStreetMap and Esri satellite tiles via Leaflet.
 - News: Google News RSS search via rss2json (free tier, limited requests per day).
-- Prices are entered by the user; no live commodity price feed is used.
+- Market prices: [API Ninjas](https://api-ninjas.com) Commodity Price API with the user's own free API key (free plan = last daily settlement, personal non-commercial use, attribution required). These are US futures (CBOT/NYMEX) converted to EUR with ECB rates from [Frankfurter](https://frankfurter.dev). Price history is premium-only on API Ninjas, so the app records one price per day and the trend line grows over time. Barley, rapeseed and Finnish milk are not available there and are tracked under *My prices*.
 
 ## Known limits of a web app
 - Geofence alarms and reminders only run **while the app is open** (also with the screen dimmed on most phones). A browser cannot track location in the background; a native app would be needed for that.

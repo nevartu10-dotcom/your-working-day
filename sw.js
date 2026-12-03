@@ -1,5 +1,5 @@
 // Valtra App service worker: app shell cached for offline use, map tiles cached as you browse.
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v1';
 const TILES = 'tiles-v1';
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // APIs: network only (app keeps its own offline copy)
-  if (/open-meteo|nominatim|rss2json|news\.google/.test(url.host)) return;
+  if (/open-meteo|nominatim|rss2json|news\.google|api-ninjas|frankfurter/.test(url.host)) return;
   // App shell & libs: stale-while-revalidate
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
     const net = fetch(req).then(res => {

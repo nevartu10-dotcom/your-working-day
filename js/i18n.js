@@ -155,7 +155,21 @@ const S = {
   partsMailSubject: ['Spare parts order request', 'Varaosatilaus'], partsMailIntro: ['Hello,\n\nI would like to order the following parts:', 'Hei,\n\nhaluaisin tilata seuraavat osat:'],
 
   // market
-  marketHelp: ['Track the prices you are offered. Add a price whenever you get a quote from your buyer or see a market price. Use the links below to check current market prices.', 'Seuraa saamiasi hintoja. Lisää hinta aina, kun saat tarjouksen ostajalta tai näet markkinahinnan. Ajankohtaiset markkinahinnat löydät alla olevista linkeistä.'],
+  marketHelp: ['Your own price list: add a price whenever you get an offer from your buyer (e.g. barley, rapeseed, milk). Each entry builds the trend line.', 'Oma hintaseurantasi: lisää hinta aina, kun saat tarjouksen ostajalta (esim. ohra, rypsi, maito). Jokainen merkintä kasvattaa trendiviivaa.'],
+  sub_markets: ['Markets', 'Markkinat'], sub_myprices: ['My prices', 'Omat hinnat'], todayLabel: ['Today', 'Tänään'],
+  connectMarket: ['Connect daily market prices', 'Yhdistä päivittäiset markkinahinnat'],
+  marketKeyHelp: ['Daily prices come from API Ninjas. Create a free account there, copy your API key and paste it here. The free plan gives the latest daily settlement price and is for personal, non-commercial use.', 'Päivittäiset hinnat haetaan API Ninjas -palvelusta. Luo sinne ilmainen tili, kopioi API-avain ja liitä se tähän. Ilmainen taso antaa viimeisimmän päivän päätöshinnan ja on tarkoitettu henkilökohtaiseen, ei-kaupalliseen käyttöön.'],
+  enterApiKey: ['Enter API key', 'Syötä API-avain'], getFreeKey: ['Get a free API key', 'Hae ilmainen API-avain'], apiKeySettings: ['Market data settings', 'Markkinadatan asetukset'],
+  refresh: ['Refresh', 'Päivitä'], updated: ['Updated', 'Päivitetty'], badKey: ['The API key was not accepted. Check it and try again.', 'API-avainta ei hyväksytty. Tarkista avain ja yritä uudelleen.'],
+  marketFailed: ['Market prices could not be loaded right now.', 'Markkinahintoja ei voitu ladata juuri nyt.'], noDataNow: ['No data right now', 'Ei tietoa juuri nyt'],
+  wk: ['wk', 'vk'], dataPoints: ['days recorded', 'päivää tallennettu'], lastSettlement: ['Settlement price', 'Päätöshinta'], contract: ['contract', 'sopimus'],
+  marketDisclaimer: ['Reference prices from US futures exchanges (CBOT/NYMEX), converted to euros with ECB exchange rates. They show the market direction – local farm-gate prices in Finland differ. The app saves one price per day, so the trend line grows the more you use it.', 'Viitehinnat Yhdysvaltain futuuripörsseistä (CBOT/NYMEX) euroiksi muunnettuna EKP:n kursseilla. Ne kertovat markkinan suunnan – tilahinnat Suomessa poikkeavat. Sovellus tallentaa yhden hinnan päivässä, joten trendiviiva pitenee käytön myötä.'],
+  dataBy: ['Prices', 'Hinnat'], fxBy: ['FX: ECB via Frankfurter', 'Valuutta: EKP / Frankfurter'],
+  range_1m: ['1 M', '1 kk'], range_3m: ['3 M', '3 kk'], range_1y: ['1 Y', '1 v'], range_all: ['All', 'Kaikki'],
+  noDataRange: ['No prices in this period', 'Ei hintoja tällä aikavälillä'],
+  trendBuilds: ['The trend line builds up as the app records a new price every day.', 'Trendiviiva kasvaa, kun sovellus tallentaa uuden hinnan joka päivä.'],
+  previousClose: ['Previous close', 'Edellinen päätös'], change24h: ['Change', 'Muutos'], dayRange: ['Day range', 'Päivän vaihteluväli'], range52w: ['52-week range', '52 viikon vaihteluväli'],
+  originalQuote: ['Original quote', 'Alkuperäinen noteeraus'], marketsToday: ['Market prices', 'Markkinahinnat'],
   noPriceYet: ['No price yet – tap to add', 'Ei hintaa – lisää napauttamalla'], addCommodity: ['Add commodity', 'Lisää tuote'], priceSources: ['Market price sources', 'Markkinahintojen lähteet'],
   noteSource: ['Note / source', 'Huomio / lähde'], notePh: ['e.g. buyer offer', 'esim. ostajan tarjous'], addPrice: ['Add price', 'Lisää hinta'],
 

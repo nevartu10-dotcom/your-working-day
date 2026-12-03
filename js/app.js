@@ -2,7 +2,7 @@ import { store, isFresh } from './store.js';
 import { t, lang, setLang } from './i18n.js';
 import { $, esc, openSheet, closeSheet, field, select, formData, toast, fmtDateTime, download, confirmSheet } from './util.js';
 import { destroyMap } from './map.js';
-import { geocode } from './services.js';
+import { geocode, refreshMarkets } from './services.js';
 import { startGeoWatch, checkReminders } from './engine.js';
 
 import today from './pages/today.js';
@@ -175,6 +175,7 @@ function boot() {
   startGeoWatch();
   checkReminders();
   setInterval(checkReminders, 30000);
+  if (store.d.market.apiKey) refreshMarkets(false).then(() => { if (/market|today/.test(location.hash || '#/today')) render(); }).catch(() => {});
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   if (isFresh) setTimeout(() => { toast(t('welcome')); openProfile(); }, 400);
 }
