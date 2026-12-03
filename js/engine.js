@@ -47,7 +47,7 @@ export function trigger(f, kind) {
   store.notify(msg, 'geofence');
   showAlarm(t('geofenceAlarm'), msg);
   if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-    navigator.serviceWorker?.ready.then(r => r.showNotification('Valtra', { body: msg, icon: 'icons/icon-192.png', tag: 'geo-' + f.id, vibrate: [400, 200, 400] }))
+    navigator.serviceWorker?.ready.then(r => r.showNotification('Valtra', { body: msg, icon: 'icons/valtra-icon-192.png', tag: 'geo-' + f.id, vibrate: [400, 200, 400] }))
       .catch(() => new Notification('Valtra', { body: msg }));
   }
 }

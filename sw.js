@@ -1,5 +1,5 @@
 // Valtra App service worker: app shell cached for offline use, map tiles cached as you browse.
-const VERSION = 'v1.6.0';
+const VERSION = 'v1.7.0';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v1';
 const TILES = 'tiles-v1';
@@ -8,7 +8,7 @@ const ASSETS = [
   'js/app.js', 'js/config.js', 'js/store.js', 'js/i18n.js', 'js/util.js', 'js/map.js', 'js/services.js', 'js/engine.js', 'js/calc.js', 'js/invoice-core.js', 'js/training-data.js',
   'js/pages/today.js', 'js/pages/farm.js', 'js/pages/tasks.js', 'js/pages/weather.js', 'js/pages/invoicing.js', 'js/pages/geofence.js',
   'js/pages/fleet.js', 'js/pages/market.js', 'js/pages/places.js', 'js/pages/logbook.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/valtra-logo-600.png',
+  'icons/valtra-icon-192.png', 'icons/valtra-icon-512.png', 'icons/valtra-logo-600.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
 ];
 
