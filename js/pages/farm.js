@@ -1,4 +1,4 @@
-import { store, uid } from '../store.js';
+import { store, uid, tabOn } from '../store.js';
 import { t, lang } from '../i18n.js';
 import { $, esc, openSheet, closeSheet, field, area, select, formData, toast, num, navUrl, getPosition, confirmSheet, polygonAreaHa, centroid,
   distance, bearing, fmtDist, fmtDate, fmtDateTime, today, lastKnown, setLastKnown } from '../util.js';
@@ -16,7 +16,7 @@ function renderMap(view, opts) {
     <div class="map-tools">
       <button class="btn sm" id="fDraw">✏ ${t('drawField')}</button>
       <button class="btn sm" id="fImpl">⚙ ${t('setImplementLoc')}</button>
-      <button class="btn sm" id="fFence">📍 ${t('tab_geofence')}</button>
+      ${tabOn('geofence') ? `<button class="btn sm" id="fFence">📍 ${t('tab_geofence')}</button>` : ''}
       <button class="btn sm" id="fMe">◎</button>
     </div><div class="map-banner" id="fBanner" hidden></div></div>`;
   const map = makeMap($('#fmap', view));
@@ -45,7 +45,7 @@ function renderMap(view, opts) {
     setTimeout(() => editField(store.byId('fields', f.id)), 50);
   });
   $('#fDraw', view).onclick = () => startDraw();
-  $('#fFence', view).onclick = () => go('geofence', 'map');
+  $('#fFence', view)?.addEventListener('click', () => go('geofence', 'map'));
   $('#fMe', view).onclick = () => showMe(map, true);
   $('#fImpl', view).onclick = () => {
     const impl = store.d.machines;
@@ -127,7 +127,7 @@ export function editMachine(m) {
     <div class="field"><label>${t('location')}</label><div class="row wrap"><span class="small muted grow">${x.lat != null ? `📍 ${x.lat.toFixed(5)}, ${x.lng.toFixed(5)}${x.locTime ? ' · ' + fmtDateTime(x.locTime) : ''}` : t('noLocation')}</span>
       <button type="button" class="btn sm" id="mfPick">${t('pickOnMap')}</button><button type="button" class="btn sm" id="mfHere">${t('useMyLocation')}</button>
       ${x.lat != null ? `<a class="btn sm" target="_blank" rel="noopener" href="${navUrl(x.lat, x.lng)}">${t('navigate')}</a>` : ''}</div></div>
-    ${isNew ? '' : `<div class="row wrap"><button type="button" class="btn sm" id="mfSvc">🔧 ${t('serviceReminders')}</button><button type="button" class="btn sm" id="mfParts">🛒 ${t('spareParts')}</button></div>`}
+    ${isNew || !tabOn('fleet') ? '' : `<div class="row wrap"><button type="button" class="btn sm" id="mfSvc">🔧 ${t('serviceReminders')}</button><button type="button" class="btn sm" id="mfParts">🛒 ${t('spareParts')}</button></div>`}
     <div class="sheet-actions">${isNew ? '' : `<button type="button" class="btn danger" id="mfDel">${t('delete')}</button>`}<button class="btn primary">${t('save')}</button></div></form>`,
   { onMount: s => {
     const save = () => { const v = formData($('#mf', s)); return store.upsert('machines', { ...x, ...v, id: x.id || uid() }); };

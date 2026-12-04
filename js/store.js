@@ -46,7 +46,7 @@ const defaults = () => ({
   notifications: [],
   partsList: [],
   market: { serverUrl: '', apiKey: '', lastFetch: 0, items: {}, error: null },
-  settings: { mapLayer: 'map', partsUrl: 'https://www.valtra.com', dealerEmail: '', newsTopic: '' },
+  settings: { hiddenTabs: [], mapLayer: 'map', partsUrl: 'https://www.valtra.com', dealerEmail: '', newsTopic: '' },
 });
 
 export const isFresh = !localStorage.getItem(KEY);
@@ -92,5 +92,8 @@ export const store = {
   importJson(txt) { data = deepMerge(defaults(), JSON.parse(txt)); this.save(); },
   reset() { data = defaults(); this.save(); },
 };
+
+/** Is a bottom tab (and its functionality) switched on in the profile? */
+export const tabOn = id => !(data.settings.hiddenTabs || []).includes(id);
 
 export function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }

@@ -1,5 +1,5 @@
 // Background-ish engines while the app is open: geofence watcher, reminders & service-due checks.
-import { store, uid } from './store.js';
+import { store, uid, tabOn } from './store.js';
 import { t } from './i18n.js';
 import { $, esc, distance, pointInPolygon, setLastKnown, fmtTime, today, daysBetween } from './util.js';
 
@@ -13,7 +13,7 @@ export function insideFence(f, p) {
 }
 
 export function startGeoWatch() {
-  const needed = store.d.geofences.some(f => f.active);
+  const needed = tabOn('geofence') && store.d.geofences.some(f => f.active);
   if (!needed) { stopGeoWatch(); return; }
   if (watchId != null || !navigator.geolocation) return;
   geoState.running = true;
@@ -99,7 +99,7 @@ export function checkReminders() {
     }
   }
   const key = today();
-  for (const s of d.services) {
+  for (const s of tabOn('fleet') ? d.services : []) {
     const st = serviceStatus(s);
     if ((st.due || st.soon) && s.notifiedOn !== key) {
       s.notifiedOn = key; changed = true;

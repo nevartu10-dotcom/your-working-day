@@ -1,4 +1,4 @@
-import { store, uid } from '../store.js';
+import { store, uid, tabOn } from '../store.js';
 import { t, lang } from '../i18n.js';
 import { $, esc, today, fmtDate, fmtTime, fmtDateTime, money, num, getPosition, lastKnown, openSheet, closeSheet, field, formData, toast, hoursFmt } from '../util.js';
 import { getWeather, wmo, getNews, reverseGeocode, MARKETS, marketServer } from '../services.js';
@@ -45,38 +45,38 @@ function renderDay(view) {
 
     ${runningTimers.length ? `<div class="card"><h2>⏱ ${t('runningTimers')}</h2>${runningTimers.map(x => `<div class="item clickable" data-open-task="${x.id}"><div class="grow t">${esc(x.title)}</div><div>${hoursFmt(taskHours(x) * 36e5)}</div></div>`).join('')}</div>` : ''}
 
-    <div class="card" id="wxCard"><div class="card-head"><h2>☁ ${t('weatherHere')}</h2><a href="#/weather" class="small muted">${t('more')} ›</a></div><div class="muted">${t('loading')}</div></div>
+    <div class="card" id="wxCard"><div class="card-head"><h2>☁ ${t('weatherHere')}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div><div class="muted">${t('loading')}</div></div>
 
     ${!evening ? routineCard('morning') : ''}
 
-    <div class="card"><div class="card-head"><h2>✔ ${t('todaysTasks')}</h2><button class="btn sm" id="tAdd">＋ ${t('newTask')}</button></div>
-      <ul class="list">${todays.length ? renderTaskRows(todays) : `<li class="empty">${t('noTasksToday')}</li>`}</ul></div>
+    ${tabOn('tasks') ? `<div class="card"><div class="card-head"><h2>✔ ${t('todaysTasks')}</h2><button class="btn sm" id="tAdd">＋ ${t('newTask')}</button></div>
+      <ul class="list">${todays.length ? renderTaskRows(todays) : `<li class="empty">${t('noTasksToday')}</li>`}</ul></div>` : ''}
 
     ${rem.length ? `<div class="card"><div class="card-head"><h2>⏰ ${t('reminders')}</h2><a href="#/today/reminders" class="small muted">${t('all')} ›</a></div>
       <ul class="list">${rem.map(r => `<li class="item"><button class="check" data-rdone="${r.id}"></button><div class="grow"><div class="t">${esc(r.title)}</div><div class="s">${fmtDateTime(r.datetime)}</div></div></li>`).join('')}</ul></div>` : ''}
 
-    ${svc.length ? `<div class="card"><div class="card-head"><h2>🔧 ${t('serviceAttention')}</h2><a href="#/fleet/service" class="small muted">${t('fleetTab')} ›</a></div>
+    ${svc.length && tabOn('fleet') ? `<div class="card"><div class="card-head"><h2>🔧 ${t('serviceAttention')}</h2><a href="#/fleet/service" class="small muted">${t('fleetTab')} ›</a></div>
       <ul class="list">${svc.map(({ s, st }) => `<li class="item"><div class="grow"><div class="t">${esc(s.title)} – ${esc(st.machine?.name || '')}</div>
       <div class="s">${st.due ? `<span style="color:var(--red)">${t('overdue')}</span>` : t('dueSoon')}${st.hoursLeft != null ? ` · ${num(st.hoursLeft, 0)} h` : ''}${st.daysLeft != null ? ` · ${st.daysLeft} ${t('days')}` : ''}</div></div></li>`).join('')}</ul></div>` : ''}
 
-    ${activeFences.length ? `<div class="card plain"><div class="row spread"><div>📍 ${t('geofencesActive')}: <b>${activeFences.length}</b></div><a href="#/geofence" class="small muted">${t('manage')} ›</a></div></div>` : ''}
+    ${activeFences.length && tabOn('geofence') ? `<div class="card plain"><div class="row spread"><div>📍 ${t('geofencesActive')}: <b>${activeFences.length}</b></div><a href="#/geofence" class="small muted">${t('manage')} ›</a></div></div>` : ''}
 
-    ${marketCard()}
+    ${tabOn('market') ? marketCard() : ''}
 
     <div class="card" id="newsCard"><div class="card-head"><h2>📰 ${t('farmNews')}</h2></div><div class="muted">${t('loading')}</div></div>
 
     ${evening ? routineCard('evening') : ''}
 
-    <div class="card"><h2>📊 ${t('daySummary')}</h2><div class="grid3" style="margin-top:10px">
-      <div class="stat"><div class="v">${doneToday.length}/${d.tasks.filter(x => x.date === today()).length}</div><div class="l">${t('tasksDone')}</div></div>
+    <div class="card"><h2>📊 ${t('daySummary')}</h2><div class="grid${1 + tabOn('tasks') + tabOn('invoicing') >= 2 ? 1 + tabOn('tasks') + tabOn('invoicing') : 2}" style="margin-top:10px">
+      ${tabOn('tasks') ? `<div class="stat"><div class="v">${doneToday.length}/${d.tasks.filter(x => x.date === today()).length}</div><div class="l">${t('tasksDone')}</div></div>` : ''}
       <div class="stat"><div class="v">${num(hoursToday, 1)} h</div><div class="l">${t('hoursWorked')}</div></div>
-      <div class="stat"><div class="v">${money(unbilled)}</div><div class="l">${t('unbilled')}</div></div></div>
-      ${unbilled > 0 ? `<button class="btn sm" style="margin-top:10px" id="goInv">${t('createInvoices')} ›</button>` : ''}</div>
+      ${tabOn('invoicing') ? `<div class="stat"><div class="v">${money(unbilled)}</div><div class="l">${t('unbilled')}</div></div>` : ''}</div>
+      ${unbilled > 0 && tabOn('invoicing') ? `<button class="btn sm" style="margin-top:10px" id="goInv">${t('createInvoices')} ›</button>` : ''}</div>
 
   </div>`;
 
   bindTaskList(view);
-  $('#tAdd', view).onclick = () => openTaskEditor();
+  $('#tAdd', view)?.addEventListener('click', () => openTaskEditor());
   $('#setHome', view)?.addEventListener('click', e => { e.preventDefault(); $('#btnProfile').click(); });
   $('#goInv', view)?.addEventListener('click', () => go('invoicing', 'invoices'));
   view.querySelectorAll('[data-open-task]').forEach(el => el.onclick = () => openTaskEditor(store.byId('tasks', el.dataset.openTask)));
@@ -115,7 +115,7 @@ async function loadWeather(view) {
     const c = w.current, [ic, key] = wmo(c.weather_code), td = w.days[0];
     const place = await reverseGeocode(pos[0], pos[1]);
     if (!card.isConnected) return;
-    card.innerHTML = `<div class="card-head"><h2>☁ ${esc(place || t('weatherHere'))}</h2><a href="#/weather" class="small muted">${t('more')} ›</a></div>
+    card.innerHTML = `<div class="card-head"><h2>☁ ${esc(place || t('weatherHere'))}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div>
       <div class="row"><div style="font-size:44px">${ic}</div><div class="grow"><div class="big">${Math.round(c.temperature_2m)}°</div>
       <div class="small muted">${t('wx_' + key)} · ${t('feels')} ${Math.round(c.apparent_temperature)}° · ${num(c.wind_speed_10m, 1)} m/s</div></div>
       <div class="small" style="text-align:right">↑ ${Math.round(td.max)}°<br>↓ ${Math.round(td.min)}°</div></div>

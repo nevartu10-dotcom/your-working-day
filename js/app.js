@@ -1,4 +1,4 @@
-import { store, isFresh } from './store.js';
+import { store, isFresh, tabOn } from './store.js';
 import { t, lang, setLang } from './i18n.js';
 import { $, esc, openSheet, closeSheet, field, select, formData, toast, fmtDateTime, download, confirmSheet } from './util.js';
 import { destroyMap } from './map.js';
@@ -33,9 +33,12 @@ export const PAGES = [today, farm, tasks, weather, invoicing, geofence, fleet, m
 let current = { tab: 'today', sub: null };
 let cleanup = null;
 
+const visiblePages = () => { const v = PAGES.filter(p => tabOn(p.id)); return v.length ? v : PAGES; };
+
 function parseHash() {
   const [, tab, sub] = (location.hash || '').split('/');
-  const page = PAGES.find(p => p.id === tab) || PAGES[0];
+  const vis = visiblePages();
+  const page = vis.find(p => p.id === tab) || vis[0];
   const s = page.subs?.includes(sub) ? sub : page.subs?.[0] || null;
   return { tab: page.id, sub: s };
 }
@@ -49,7 +52,7 @@ export function go(tab, sub, opts) {
 
 function renderTabs() {
   const bar = $('#tabbar');
-  bar.innerHTML = PAGES.map(p => `<button class="tab ${p.id === current.tab ? 'active' : ''}" data-tab="${p.id}">
+  bar.innerHTML = visiblePages().map(p => `<button class="tab ${p.id === current.tab ? 'active' : ''}" data-tab="${p.id}">
     <svg viewBox="0 0 24 24"><path d="${ICON[p.id]}"/></svg><span>${t('tab_' + p.id)}</span></button>`).join('');
   bar.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   bar.querySelector('.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
@@ -66,6 +69,8 @@ function renderTabs() {
 
 export function render() {
   current = parseHash();
+  const want = `#/${current.tab}${current.sub ? '/' + current.sub : ''}`;
+  if (location.hash && !location.hash.startsWith(want)) history.replaceState(null, '', want);
   if (typeof cleanup === 'function') { try { cleanup(); } catch {} }
   cleanup = null;
   if (!$('#sheet').hidden) closeSheet();
@@ -115,6 +120,10 @@ function openProfile() {
     <div class="small muted" id="geoInfo">${p.lat != null ? `📍 ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)} (${(p.country || '').toUpperCase()})` : t('addressHelp')}</div>
     ${select(t('language'), 'lang', [['fi', 'Suomi'], ['en', 'English']], p.lang)}
     <div class="divider"></div>
+    <h2>${t('shownTabs')}</h2>
+    <div class="small muted">${t('shownTabsHelp')}</div>
+    <div class="grid2" id="pfTabs">${PAGES.map(pg => `<label class="inline-check"><input type="checkbox" data-tab-on="${pg.id}" ${tabOn(pg.id) ? 'checked' : ''}> ${t('tab_' + pg.id)}</label>`).join('')}</div>
+    <div class="divider"></div>
     <h2>${t('dataBackup')}</h2>
     <div class="small muted">${t('dataHelp')}</div>
     <div class="row wrap"><button type="button" class="btn sm" id="pfExport">${t('export')}</button>
@@ -126,6 +135,9 @@ function openProfile() {
     const form = $('#pf', s);
     form.onsubmit = async e => {
       e.preventDefault();
+      const hidden = [...s.querySelectorAll('[data-tab-on]')].filter(c => !c.checked).map(c => c.dataset.tabOn);
+      if (hidden.length === PAGES.length) return toast(t('keepOneTab'));
+      store.d.settings.hiddenTabs = hidden;
       const v = formData(form);
       const addrChanged = v.address !== p.address;
       Object.assign(p, { name: v.name, birthday: v.birthday, gender: v.gender, address: v.address });
@@ -136,6 +148,7 @@ function openProfile() {
       if (!v.address) { p.lat = null; p.lon = null; }
       store.save();
       if (v.lang !== p.lang) { setLang(v.lang); translateSeeds(); }
+      startGeoWatch();
       closeSheet(); toast(t('saved')); render();
     };
     $('#pfExport', s).onclick = () => download(`valtra-app-backup-${new Date().toISOString().slice(0, 10)}.json`, store.exportJson());
@@ -174,7 +187,7 @@ function boot() {
   startGeoWatch();
   checkReminders();
   setInterval(checkReminders, 30000);
-  if (store.d.market.apiKey || marketServer()) refreshMarkets(false).then(() => { if (/market|today/.test(location.hash || '#/today')) render(); }).catch(() => {});
+  if (tabOn('market') && (store.d.market.apiKey || marketServer())) refreshMarkets(false).then(() => { if (/market|today/.test(location.hash || '#/today')) render(); }).catch(() => {});
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   if (isFresh) setTimeout(() => { toast(t('welcome')); openProfile(); }, 400);
 }

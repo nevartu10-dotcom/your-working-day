@@ -1,4 +1,4 @@
-import { store, uid } from '../store.js';
+import { store, uid, tabOn } from '../store.js';
 import { t } from '../i18n.js';
 import { $, esc, openSheet, closeSheet, field, area, select, formData, toast, today, fmtDay, money, num, navUrl, centroid, getPosition, confirmSheet, hoursFmt } from '../util.js';
 import { makeMap, pin, drawFields, fitAll, pickPoint } from '../map.js';
@@ -130,11 +130,12 @@ export function openTaskEditor(task, isDraft = false) {
         <span class="small muted grow">${ll ? `📍 ${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}` : t('noLocation')}</span>
         <button type="button" class="btn sm" id="tfPick">${t('pickOnMap')}</button><button type="button" class="btn sm" id="tfHere">${t('useMyLocation')}</button>
         ${ll ? `<a class="btn sm" target="_blank" rel="noopener" href="${navUrl(ll[0], ll[1])}">${t('navigate')}</a>` : ''}</div></div>
-      <div class="divider"></div><h2>${t('invoicingSection')}</h2>
+      ${tabOn('invoicing') ? `      <div class="divider"></div><h2>${t('invoicingSection')}</h2>
       ${select(t('customer'), 'customerId', [['', '–'], ...d.customers.map(c => [c.id, c.name])], draft.customerId)}
       ${d.customers.length ? '' : `<div class="small muted">${t('noCustomersHint')}</div>`}
       ${select(t('jobToInvoice'), 'jobId', [['', '–'], ...d.jobs.map(j => [j.id, `${j.name} – ${money(j.price)}/${j.mode === 'area' ? 'ha' : j.mode === 'time' ? 'h' : (j.unitLabel || t('pcs'))}`])], draft.jobId)}
       <div id="qtyBlock">${qtyBlock()}</div>
+` : ''}
       <div class="field"><label>${t('materialsProduced')}</label><div id="mats">${matRows()}</div>
         <button type="button" class="btn sm" id="addMat" ${d.materials.length ? '' : 'disabled'}>＋ ${t('addMaterial')}</button></div>
       ${area(t('notes'), 'notes', draft.notes)}
@@ -143,14 +144,15 @@ export function openTaskEditor(task, isDraft = false) {
       ${inv ? `<div class="chip white">${t('invoiced')} #${esc(inv.number)}</div>` : ''}
       <div class="sheet-actions">
         ${isNew ? '' : `<button type="button" class="btn danger" id="tfDel">${t('delete')}</button>`}
-        <button type="button" class="btn" id="tfInvoice">✉ ${inv ? t('resendInvoice') : t('sendInvoice')}</button>
+        ${tabOn('invoicing') ? `<button type="button" class="btn" id="tfInvoice">✉ ${inv ? t('resendInvoice') : t('sendInvoice')}</button>` : ''}
         <button class="btn primary">${t('save')}</button></div>
     </form>`;
   };
 
   const readForm = s => {
     const v = formData($('#tf', s));
-    Object.assign(draft, { title: v.title, date: v.date, time: v.time, fieldId: v.fieldId, customerId: v.customerId, jobId: v.jobId, notes: v.notes,
+    Object.assign(draft, { title: v.title, date: v.date, time: v.time, fieldId: v.fieldId, notes: v.notes,
+      ...('customerId' in v ? { customerId: v.customerId, jobId: v.jobId } : {}),
       status: v.doneFlag ? 'done' : 'todo' });
     if ('qty' in v) draft.qty = v.qty;
     if ('areaHa' in v) draft.areaHa = v.areaHa;
@@ -167,7 +169,7 @@ export function openTaskEditor(task, isDraft = false) {
   const mount = s => {
     const refresh = () => { readForm(s); s.querySelector('form').outerHTML = body(); mount(s); };
     const f = $('#tf', s);
-    f.querySelector('[name=jobId]').onchange = refresh;
+    const jobSel = f.querySelector('[name=jobId]'); if (jobSel) jobSel.onchange = refresh;
     f.querySelector('[name=fieldId]').onchange = refresh;
     s.querySelectorAll('[data-cnt],[data-mat],[name=qty],[name=areaHa],[name=hours]').forEach(el => el.onchange = refresh);
     $('#addMat', s).onclick = () => { readForm(s); draft.materials.push({ materialId: d.materials[0].id, count: '' }); refresh(); };
@@ -186,7 +188,7 @@ export function openTaskEditor(task, isDraft = false) {
     };
     const del = $('#tfDel', s);
     if (del) del.onclick = () => confirmSheet(t('deleteTaskQ'), () => { store.remove('tasks', draft.id); rerender(); });
-    $('#tfInvoice', s).onclick = () => {
+    $('#tfInvoice', s) && ($('#tfInvoice', s).onclick = () => {
       readForm(s);
       if (!draft.customerId) return toast(t('pickCustomerFirst'));
       if (!taskLines(draft).length) return toast(t('nothingToInvoice'));
@@ -197,7 +199,7 @@ export function openTaskEditor(task, isDraft = false) {
       if (!inv) inv = createInvoice(draft.customerId, [draft.id]);
       location.href = mailtoInvoice(inv);
       closeSheet(); rerender();
-    };
+    });
     f.onsubmit = e => { e.preventDefault(); readForm(s); persist(); closeSheet(); toast(t('saved')); rerender(); };
   };
   openSheet(isNew ? t('newTask') : t('editTask'), body(), { onMount: mount });
