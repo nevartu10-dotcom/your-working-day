@@ -4,7 +4,7 @@ import { $, esc, openSheet, closeSheet, field, area, select, formData, toast, na
 import { makeMap, pin, drawFields, fitAll, pickPoint, showMe } from '../map.js';
 import { rerender, go } from '../app.js';
 
-const CATS = { home: '🏠', dryer: '🌾', storage: '🏚', fuel: '⛽', dealer: '🔧', buyer: '🤝', water: '💧', gate: '🚧', other: '📍' };
+const CATS = { home: '🏠', field: '🌱', dryer: '🌾', storage: '🏚', fuel: '⛽', dealer: '🔧', buyer: '🤝', water: '💧', gate: '🚧', other: '📍' };
 
 function renderMap(view, opts) {
   view.classList.add('map-mode');

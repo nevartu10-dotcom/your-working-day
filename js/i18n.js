@@ -181,7 +181,7 @@ const S = {
 
   // places
   addPlace: ['Add place', 'Lisää paikka'], noPlaces: ['No saved places', 'Ei tallennettuja paikkoja'], saveCurrent: ['Save current spot', 'Tallenna nykyinen'],
-  cat_home: ['Home', 'Koti'], cat_dryer: ['Grain dryer', 'Kuivuri'], cat_storage: ['Storage', 'Varasto'], cat_fuel: ['Fuel', 'Polttoaine'], cat_dealer: ['Dealer / workshop', 'Jälleenmyyjä / korjaamo'],
+  cat_home: ['Home', 'Koti'], cat_field: ['Field', 'Pelto'], cat_dryer: ['Grain dryer', 'Kuivuri'], cat_storage: ['Storage', 'Varasto'], cat_fuel: ['Fuel', 'Polttoaine'], cat_dealer: ['Dealer / workshop', 'Jälleenmyyjä / korjaamo'],
   cat_buyer: ['Buyer / customer', 'Ostaja / asiakas'], cat_water: ['Water point', 'Vesipiste'], cat_gate: ['Gate / access', 'Portti / kulku'], cat_other: ['Other', 'Muu'],
 
   // logbook
