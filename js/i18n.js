@@ -63,7 +63,7 @@ const S = {
   remindersHelp: ['Reminders pop up as an alarm while the app is open.', 'Muistutukset näkyvät hälytyksenä, kun sovellus on auki.'],
   noReminders: ['No reminders', 'Ei muistutuksia'], newReminder: ['New reminder', 'Uusi muistutus'], editReminder: ['Edit reminder', 'Muokkaa muistutusta'], reminder: ['Reminder', 'Muistutus'],
   repeat: ['Repeat', 'Toisto'], rep_none: ['No repeat', 'Ei toistoa'], rep_daily: ['Daily', 'Päivittäin'], rep_weekly: ['Weekly', 'Viikoittain'], rep_monthly: ['Monthly', 'Kuukausittain'],
-  routinesHelp: ['Checklists shown on the Today page in the morning and in the evening.', 'Tarkistuslistat näkyvät Tänään-sivulla aamulla ja illalla.'], addStep: ['Add a step…', 'Lisää kohta…'],
+  routinesHelp: ['Checklists shown on the Today page in the morning and in the evening. Use ▲ ▼ to change the order.', 'Tarkistuslistat näkyvät Tänään-sivulla aamulla ja illalla. Muuta järjestystä ▲ ▼ -painikkeilla.'], addStep: ['Add a step…', 'Lisää kohta…'],
 
   // tasks
   newTask: ['New task', 'Uusi tehtävä'], editTask: ['Edit task', 'Muokkaa tehtävää'], untitled: ['Untitled', 'Nimetön'], markDone: ['Done', 'Tehty'],

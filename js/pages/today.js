@@ -177,10 +177,19 @@ function editReminder(r) {
 function renderRoutines(view) {
   const R = store.d.routines;
   const block = kind => `<div class="card"><div class="card-head"><h2>${kind === 'morning' ? '🌅 ' + t('morningRoutine') : '🌙 ' + t('eveningRoutine')}</h2></div>
-    <ul class="list">${R[kind].map(r => `<li class="item"><div class="grow">${esc(r.text)}</div><button class="btn sm danger" data-del="${kind}:${r.id}">✕</button></li>`).join('')}</ul>
+    <ul class="list">${R[kind].map((r, i, a) => `<li class="item"><div class="grow">${esc(r.text)}</div>
+      <button class="btn sm" data-mv="${kind}:${i}:-1" aria-label="${t('moveUp')}" ${i ? '' : 'disabled'}>▲</button>
+      <button class="btn sm" data-mv="${kind}:${i}:1" aria-label="${t('moveDown')}" ${i < a.length - 1 ? '' : 'disabled'}>▼</button>
+      <button class="btn sm danger" data-del="${kind}:${r.id}">✕</button></li>`).join('')}</ul>
     <form class="row" data-add="${kind}" style="margin-top:8px"><input class="grow" name="txt" placeholder="${t('addStep')}" style="background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff"><button class="btn sm primary">＋</button></form></div>`;
   view.innerHTML = `<div class="page"><h1>${t('sub_routines')}</h1><div class="small muted" style="margin-bottom:10px">${t('routinesHelp')}</div>${block('morning')}${block('evening')}</div>`;
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.del.split(':'); R[k] = R[k].filter(x => x.id !== id); store.save(); rerender(); });
+  view.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+    const [k, i, dir] = b.dataset.mv.split(':'); const a = R[k], from = +i, to = from + Number(dir);
+    if (to < 0 || to >= a.length) return;
+    [a[from], a[to]] = [a[to], a[from]]; store.save();
+    const y = view.scrollTop; rerender(); document.querySelector('#view').scrollTop = y;
+  });
   view.querySelectorAll('[data-add]').forEach(f => f.onsubmit = e => { e.preventDefault(); const v = f.txt.value.trim(); if (!v) return; R[f.dataset.add].push({ id: uid(), text: v }); store.save(); rerender(); });
 }
 
