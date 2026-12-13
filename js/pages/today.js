@@ -14,7 +14,7 @@ function greeting() {
 
 function routineCard(kind) {
   const d = store.d, list = d.routines[kind], done = d.routineDone[today()]?.[kind] || [];
-  return `<div class="card"><div class="card-head"><h2>${kind === 'morning' ? '🌅 ' + t('morningRoutine') : '🌙 ' + t('eveningRoutine')}</h2>
+  return `<div class="card"><div class="card-head"><h2 data-help="routine">${kind === 'morning' ? '🌅 ' + t('morningRoutine') : '🌙 ' + t('eveningRoutine')}</h2>
       <span class="chip">${done.length}/${list.length}</span></div>
     <ul class="list">${list.map(r => `<li class="item ${done.includes(r.id) ? 'done' : ''}"><button class="check ${done.includes(r.id) ? 'on' : ''}" data-rt="${kind}:${r.id}"></button><div class="t grow">${esc(r.text)}</div></li>`).join('')}</ul></div>`;
 }
@@ -37,37 +37,37 @@ function renderDay(view) {
   view.innerHTML = `<div class="page">
     <div class="card">
       <div class="muted small">${esc(fmtDate(today(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
-      <h1 style="margin:4px 0 0">${greeting()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}</h1>
+      <h1 data-help="greeting" style="margin:4px 0 0">${greeting()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}</h1>
       <div class="redline"></div>
       <div class="row wrap small muted" id="sunLine"></div>
       ${!p.address ? `<div class="small" style="margin-top:8px">${t('setHomeHint')} <a href="#" id="setHome">${t('openProfile')}</a></div>` : ''}
     </div>
 
-    ${runningTimers.length ? `<div class="card"><h2>⏱ ${t('runningTimers')}</h2>${runningTimers.map(x => `<div class="item clickable" data-open-task="${x.id}"><div class="grow t">${esc(x.title)}</div><div>${hoursFmt(taskHours(x) * 36e5)}</div></div>`).join('')}</div>` : ''}
+    ${runningTimers.length ? `<div class="card"><h2 data-help="timers">⏱ ${t('runningTimers')}</h2>${runningTimers.map(x => `<div class="item clickable" data-open-task="${x.id}"><div class="grow t">${esc(x.title)}</div><div>${hoursFmt(taskHours(x) * 36e5)}</div></div>`).join('')}</div>` : ''}
 
-    <div class="card" id="wxCard"><div class="card-head"><h2>☁ ${t('weatherHere')}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div><div class="muted">${t('loading')}</div></div>
+    <div class="card" id="wxCard"><div class="card-head"><h2 data-help="weather">☁ ${t('weatherHere')}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div><div class="muted">${t('loading')}</div></div>
 
     ${!evening ? routineCard('morning') : ''}
 
-    ${tabOn('tasks') ? `<div class="card"><div class="card-head"><h2>✔ ${t('todaysTasks')}</h2><button class="btn sm" id="tAdd">＋ ${t('newTask')}</button></div>
+    ${tabOn('tasks') ? `<div class="card"><div class="card-head"><h2 data-help="todayTasks">✔ ${t('todaysTasks')}</h2><button class="btn sm" id="tAdd">＋ ${t('newTask')}</button></div>
       <ul class="list">${todays.length ? renderTaskRows(todays) : `<li class="empty">${t('noTasksToday')}</li>`}</ul></div>` : ''}
 
-    ${rem.length ? `<div class="card"><div class="card-head"><h2>⏰ ${t('reminders')}</h2><a href="#/today/reminders" class="small muted">${t('all')} ›</a></div>
+    ${rem.length ? `<div class="card"><div class="card-head"><h2 data-help="reminders">⏰ ${t('reminders')}</h2><a href="#/today/reminders" class="small muted">${t('all')} ›</a></div>
       <ul class="list">${rem.map(r => `<li class="item"><button class="check" data-rdone="${r.id}"></button><div class="grow"><div class="t">${esc(r.title)}</div><div class="s">${fmtDateTime(r.datetime)}</div></div></li>`).join('')}</ul></div>` : ''}
 
-    ${svc.length && tabOn('fleet') ? `<div class="card"><div class="card-head"><h2>🔧 ${t('serviceAttention')}</h2><a href="#/fleet/service" class="small muted">${t('fleetTab')} ›</a></div>
+    ${svc.length && tabOn('fleet') ? `<div class="card"><div class="card-head"><h2 data-help="service">🔧 ${t('serviceAttention')}</h2><a href="#/fleet/service" class="small muted">${t('fleetTab')} ›</a></div>
       <ul class="list">${svc.map(({ s, st }) => `<li class="item"><div class="grow"><div class="t">${esc(s.title)} – ${esc(st.machine?.name || '')}</div>
       <div class="s">${st.due ? `<span style="color:var(--red)">${t('overdue')}</span>` : t('dueSoon')}${st.hoursLeft != null ? ` · ${num(st.hoursLeft, 0)} h` : ''}${st.daysLeft != null ? ` · ${st.daysLeft} ${t('days')}` : ''}</div></div></li>`).join('')}</ul></div>` : ''}
 
-    ${activeFences.length && tabOn('geofence') ? `<div class="card plain"><div class="row spread"><div>📍 ${t('geofencesActive')}: <b>${activeFences.length}</b></div><a href="#/geofence" class="small muted">${t('manage')} ›</a></div></div>` : ''}
+    ${activeFences.length && tabOn('geofence') ? `<div class="card plain"><div class="row spread"><div data-help="fences">📍 ${t('geofencesActive')}: <b>${activeFences.length}</b></div><a href="#/geofence" class="small muted">${t('manage')} ›</a></div></div>` : ''}
 
     ${tabOn('market') ? marketCard() : ''}
 
-    <div class="card" id="newsCard"><div class="card-head"><h2>📰 ${t('farmNews')}</h2></div><div class="muted">${t('loading')}</div></div>
+    <div class="card" id="newsCard"><div class="card-head"><h2 data-help="news">📰 ${t('farmNews')}</h2></div><div class="muted">${t('loading')}</div></div>
 
     ${evening ? routineCard('evening') : ''}
 
-    <div class="card"><h2>📊 ${t('daySummary')}</h2><div class="grid${1 + tabOn('tasks') + tabOn('invoicing') >= 2 ? 1 + tabOn('tasks') + tabOn('invoicing') : 2}" style="margin-top:10px">
+    <div class="card"><h2 data-help="summary">📊 ${t('daySummary')}</h2><div class="grid${1 + tabOn('tasks') + tabOn('invoicing') >= 2 ? 1 + tabOn('tasks') + tabOn('invoicing') : 2}" style="margin-top:10px">
       ${tabOn('tasks') ? `<div class="stat"><div class="v">${doneToday.length}/${d.tasks.filter(x => x.date === today()).length}</div><div class="l">${t('tasksDone')}</div></div>` : ''}
       <div class="stat"><div class="v">${num(hoursToday, 1)} h</div><div class="l">${t('hoursWorked')}</div></div>
       ${tabOn('invoicing') ? `<div class="stat"><div class="v">${money(unbilled)}</div><div class="l">${t('unbilled')}</div></div>` : ''}</div>
@@ -98,7 +98,7 @@ function marketCard() {
   const M = store.d.market;
   const rows = MARKETS.map(def => ({ def, q: M.items[def.id]?.last })).filter(x => x.q).slice(0, 4);
   if ((!M.apiKey && !marketServer()) || !rows.length) return '';
-  return `<div class="card"><div class="card-head"><h2>📈 ${t('marketsToday')}</h2><a href="#/market/markets" class="small muted">${t('more')} ›</a></div>
+  return `<div class="card"><div class="card-head"><h2 data-help="markets">📈 ${t('marketsToday')}</h2><a href="#/market/markets" class="small muted">${t('more')} ›</a></div>
     ${rows.map(({ def, q }) => `<div class="item"><div class="grow">${esc(def.name[lang() === 'fi' ? 1 : 0].replace(/ \(.*\)/, ''))}</div>
       <b>${num(q.price, def.unit === '€/l' ? 3 : 0)} <span class="small muted">${def.unit}</span></b>
       ${q.changePct != null ? `<span class="small" style="width:58px;text-align:right;color:${q.changePct >= 0 ? '#fff' : 'var(--red)'}">${q.changePct >= 0 ? '▲' : '▼'} ${num(Math.abs(q.changePct), 1)} %</span>` : ''}</div>`).join('')}</div>`;
@@ -108,14 +108,14 @@ async function loadWeather(view) {
   const card = $('#wxCard', view), p = store.d.profile;
   let pos = lastKnown();
   if (!pos) { try { pos = await getPosition(6000); } catch { pos = p.lat != null ? [p.lat, p.lon] : null; } }
-  if (!pos) { card.innerHTML = `<h2>☁ ${t('weatherHere')}</h2><div class="muted small" style="margin-top:8px">${t('noLocationWeather')}</div>`; return; }
+  if (!pos) { card.innerHTML = `<h2 data-help="weather">☁ ${t('weatherHere')}</h2><div class="muted small" style="margin-top:8px">${t('noLocationWeather')}</div>`; return; }
   try {
     const w = await getWeather(pos[0], pos[1]);
     if (!card.isConnected) return;
     const c = w.current, [ic, key] = wmo(c.weather_code), td = w.days[0];
     const place = await reverseGeocode(pos[0], pos[1]);
     if (!card.isConnected) return;
-    card.innerHTML = `<div class="card-head"><h2>☁ ${esc(place || t('weatherHere'))}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div>
+    card.innerHTML = `<div class="card-head"><h2 data-help="weather">☁ ${esc(place || t('weatherHere'))}</h2>${tabOn('weather') ? `<a href="#/weather" class="small muted">${t('more')} ›</a>` : ''}</div>
       <div class="row"><div style="font-size:44px">${ic}</div><div class="grow"><div class="big">${Math.round(c.temperature_2m)}°</div>
       <div class="small muted">${t('wx_' + key)} · ${t('feels')} ${Math.round(c.apparent_temperature)}° · ${num(c.wind_speed_10m, 1)} m/s</div></div>
       <div class="small" style="text-align:right">↑ ${Math.round(td.max)}°<br>↓ ${Math.round(td.min)}°</div></div>
@@ -125,7 +125,7 @@ async function loadWeather(view) {
       ${w.stale ? `<div class="small muted" style="margin-top:6px">${t('offlineData')}</div>` : ''}`;
     const sun = $('#sunLine', view);
     if (sun && td.sunrise) sun.innerHTML = `🌅 ${fmtTime(td.sunrise)} · 🌇 ${fmtTime(td.sunset)}`;
-  } catch { card.innerHTML = `<h2>☁ ${t('weatherHere')}</h2><div class="muted small" style="margin-top:8px">${t('weatherFailed')}</div>`; }
+  } catch { card.innerHTML = `<h2 data-help="weather">☁ ${t('weatherHere')}</h2><div class="muted small" style="margin-top:8px">${t('weatherFailed')}</div>`; }
 }
 
 async function loadNews(view) {
@@ -133,11 +133,11 @@ async function loadNews(view) {
   try {
     const n = await getNews();
     if (!card.isConnected) return;
-    card.innerHTML = `<div class="card-head"><h2>📰 ${t('farmNews')}</h2><a class="small muted" href="${esc(n.more)}" target="_blank" rel="noopener">${t('more')} ›</a></div>
+    card.innerHTML = `<div class="card-head"><h2 data-help="news">📰 ${t('farmNews')}</h2><a class="small muted" href="${esc(n.more)}" target="_blank" rel="noopener">${t('more')} ›</a></div>
       ${n.items.length ? n.items.map(i => `<a class="news-item" href="${esc(i.link)}" target="_blank" rel="noopener"><div>${esc(i.title)}</div><div class="s">${i.date ? fmtDate(i.date.replace(' ', 'T')) : ''}</div></a>`).join('') : `<div class="muted">${t('noNews')}</div>`}`;
   } catch {
     if (!card.isConnected) return;
-    card.innerHTML = `<h2>📰 ${t('farmNews')}</h2><div class="muted small" style="margin-top:8px">${t('newsFailed')}</div>`;
+    card.innerHTML = `<h2 data-help="news">📰 ${t('farmNews')}</h2><div class="muted small" style="margin-top:8px">${t('newsFailed')}</div>`;
   }
 }
 

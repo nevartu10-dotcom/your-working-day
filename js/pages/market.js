@@ -33,7 +33,7 @@ function renderMarkets(view) {
   const decimals = id => (MARKETS.find(m => m.id === id)?.unit === '€/l' ? 3 : 2);
   view.innerHTML = `<div class="page"><div class="row spread"><h1 style="margin:0">${t('sub_markets')}</h1>
       <button class="btn sm" id="refresh">↻ ${t('refresh')}</button></div>
-    <div class="small muted" style="margin:6px 0 12px">${M.lastFetch ? `${t('updated')} ${fmtDateTime(M.lastFetch)}` : t('loading')}</div>
+    <div class="small muted" data-help="updated" style="margin:6px 0 12px">${M.lastFetch ? `${t('updated')} ${fmtDateTime(M.lastFetch)}` : t('loading')}</div>
     ${M.error === 'badkey' ? `<div class="card"><b>${t('badKey')}</b><div style="margin-top:8px"><button class="btn sm primary" id="fixKey">${t('enterApiKey')}</button></div></div>` : ''}
     ${M.error === 'failed' ? `<div class="card plain small">${t('marketFailed')}</div>` : ''}
     ${MARKETS.map(def => {

@@ -154,7 +154,7 @@ function renderFind(view) {
   view.innerHTML = `<div class="page"><h1>${t('sub_find')}</h1>
     ${!M.length ? `<div class="card plain empty">${t('noLocatedMachines')}<div style="margin-top:12px"><button class="btn primary" id="toMap">${t('setImplementLoc')}</button></div></div>` : `
     <div class="field"><label>${t('machine')}</label><select id="fsel">${M.map(m => `<option value="${m.id}" ${m === sel ? 'selected' : ''}>${mIcon(m)} ${esc(m.name)}</option>`).join('')}</select></div>
-    <div class="card" style="text-align:center;margin-top:12px"><div class="compass"><span class="n">N</span><div class="arrow" id="arrow"></div></div>
+    <div class="card" style="text-align:center;margin-top:12px"><div class="compass" data-help="compass"><span class="n">N</span><div class="arrow" id="arrow"></div></div>
       <div class="big" id="dist">–</div><div class="small muted" id="dinfo">${t('waitingGps')}</div></div>
     <div class="grid2"><a class="btn primary block" id="navBtn" target="_blank" rel="noopener">🧭 ${t('navigateMaps')}</a><button class="btn block" id="showMap">🗺 ${t('showOnMap')}</button></div>
     ${typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? `<button class="btn block" style="margin-top:10px" id="cmp">🧭 ${t('enableCompass')}</button>` : ''}
@@ -196,7 +196,7 @@ function renderTraining(view) {
         <div class="bar ${p.certifiedAt ? 'ok' : ''}" style="margin-top:8px"><i style="width:${p.certifiedAt ? 100 : Math.round(done / (c.lessons.length + 1) * 100)}%"></i></div></div>
         ${p.certifiedAt ? '<span class="chip white">🏅</span>' : ''}</div></div>`;
     }).join('')}
-    <h2 style="margin:18px 0 8px">${t('myCertificates')}</h2>
+    <h2 data-help="certs" style="margin:18px 0 8px">${t('myCertificates')}</h2>
     <div class="card plain">${certs.length ? `<ul class="list">${certs.map(c => `<li class="item clickable" data-cert="${c.id}"><div>🏅</div><div class="grow"><div class="t">${esc(L_(c.title))}</div><div class="s">${fmtDate(prog[c.id].certifiedAt)}</div></div><span>›</span></li>`).join('')}</ul>` : `<div class="empty">${t('noCertificates')}</div>`}</div>
   </div>`;
   view.querySelectorAll('[data-c]').forEach(el => el.onclick = () => openCourse(COURSES.find(c => c.id === el.dataset.c)));

@@ -69,7 +69,7 @@ export function navUrl(lat, lng) { return `https://www.google.com/maps/dir/?api=
 let sheetClose = null;
 export function openSheet(title, bodyHtml, { onMount, wide } = {}) {
   const sheet = $('#sheet'), bd = $('#sheetBackdrop');
-  sheet.innerHTML = `<div class="sheet-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="${t('close')}">
+  sheet.innerHTML = `<div class="sheet-head"><h3>${esc(title)}</h3><span class="grow"></span><button type="button" class="icon-btn help-btn sheet-help" aria-label="?" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="q"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 16.9v.2" stroke-width="2.6"/></svg></button><button class="icon-btn" data-close aria-label="${t('close')}">
     <svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>${bodyHtml}`;
   sheet.hidden = false; bd.hidden = false; sheet.scrollTop = 0;
   sheet.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);

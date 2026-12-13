@@ -16,7 +16,7 @@ function renderHours(view) {
   view.innerHTML = `<div class="page"><h1>${t('sub_hours')}</h1>
     <div class="card" style="text-align:center">${running ? `<div class="small muted">${t('clockedInAt')} ${fmtTime(running)}</div><div class="big" style="margin:8px 0">${hoursFmt(Date.now() - running)}</div>
       <button class="btn primary block" id="clock">■ ${t('clockOut')}</button>` : `<button class="btn primary block" id="clock">▶ ${t('clockIn')}</button><div class="small muted" style="margin-top:6px">${t('clockHelp')}</div>`}</div>
-    <div class="grid2" style="margin-bottom:12px"><div class="stat"><div class="v">${num(week, 1)} h</div><div class="l">${t('thisWeek')}</div></div><div class="stat"><div class="v">${num(month, 1)} h</div><div class="l">${t('thisMonth')}</div></div></div>
+    <div class="grid2" data-help="hoursStats" style="margin-bottom:12px"><div class="stat"><div class="v">${num(week, 1)} h</div><div class="l">${t('thisWeek')}</div></div><div class="stat"><div class="v">${num(month, 1)} h</div><div class="l">${t('thisMonth')}</div></div></div>
     <div class="card plain"><ul class="list">${H.length ? H.slice(0, 60).map(h => `<li class="item clickable" data-h="${h.id}"><div class="grow"><div class="t">${esc(h.activity || t('work'))}</div>
       <div class="s">${fmtDate(h.date)}${h.start ? ` · ${h.start}–${h.end || ''}` : ''}</div></div><b>${num(h.hours, 2)} h</b></li>`).join('') : `<li class="empty">${t('noHours')}</li>`}</ul></div>
     <div class="row"><button class="btn grow" id="hAdd">＋ ${t('addManually')}</button><button class="btn" id="hCsv">CSV</button></div></div>`;

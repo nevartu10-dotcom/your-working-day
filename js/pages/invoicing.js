@@ -19,12 +19,12 @@ function renderInvoices(view) {
 
   view.innerHTML = `<div class="page">
     ${setupMissing ? `<div class="card"><div class="t">${t('companySetupHint')}</div><button class="btn sm primary" style="margin-top:8px" id="toCo">${t('sub_company')} ›</button></div>` : ''}
-    <div class="grid3" style="margin-bottom:12px">
+    <div class="grid3" data-help="invStats" style="margin-bottom:12px">
       <div class="stat"><div class="v">${money(ready.reduce((s, x) => s + taskTotal(x), 0))}</div><div class="l">${t('readyToInvoice')}</div></div>
       <div class="stat"><div class="v">${money(open)}</div><div class="l">${t('openInvoices')}</div></div>
       <div class="stat"><div class="v" style="${overdue.length ? 'color:var(--red)' : ''}">${overdue.length}</div><div class="l">${t('overdue')}</div></div></div>
 
-    <div class="card"><h2>${t('readyToInvoice')}</h2>
+    <div class="card"><h2 data-help="invReady">${t('readyToInvoice')}</h2>
       ${Object.keys(byCust).length ? Object.entries(byCust).map(([cid, list]) => {
         const cu = store.byId('customers', cid);
         return `<div class="divider"></div><div class="row spread"><div><div class="t">${esc(cu?.name || '?')}</div><div class="small muted">${list.length} ${t('tasksLower')} · ${money(list.reduce((s, x) => s + taskTotal(x), 0))} ${t('exVat')}</div></div>
@@ -89,10 +89,10 @@ function renderPrices(view) {
   const d = store.d;
   const unitOf = j => (j.mode === 'area' ? 'ha' : j.mode === 'time' ? 'h' : j.unitLabel || t('pcs'));
   view.innerHTML = `<div class="page"><h1>${t('sub_prices')}</h1><div class="small muted" style="margin-bottom:10px">${t('pricesHelp')}</div>
-    <div class="card"><div class="card-head"><h2>${t('jobsToInvoice')}</h2><button class="btn sm primary" id="jAdd">＋ ${t('add')}</button></div>
+    <div class="card"><div class="card-head"><h2 data-help="jobs">${t('jobsToInvoice')}</h2><button class="btn sm primary" id="jAdd">＋ ${t('add')}</button></div>
       <ul class="list">${d.jobs.length ? d.jobs.map(j => `<li class="item clickable" data-j="${j.id}"><div class="grow"><div class="t">${esc(j.name)}</div><div class="s">${t('mode_' + j.mode)}</div></div>
         <div><b>${money(j.price)}</b> / ${esc(unitOf(j))}</div></li>`).join('') : `<li class="empty">${t('noJobs')}</li>`}</ul></div>
-    <div class="card"><div class="card-head"><h2>${t('materials')}</h2><button class="btn sm primary" id="mAdd">＋ ${t('add')}</button></div>
+    <div class="card"><div class="card-head"><h2 data-help="materials">${t('materials')}</h2><button class="btn sm primary" id="mAdd">＋ ${t('add')}</button></div>
       <ul class="list">${d.materials.length ? d.materials.map(m => `<li class="item clickable" data-m="${m.id}"><div class="grow"><div class="t">${esc(m.name)}</div></div>
         <div><b>${money(m.price)}</b> / ${esc(m.unit)}</div></li>`).join('') : `<li class="empty">${t('noMaterials')}</li>`}</ul></div>
     <div class="small muted">${t('pricesExVat')}</div></div>`;

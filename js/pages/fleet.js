@@ -13,7 +13,7 @@ function renderService(view) {
   const tractors = d.machines.filter(m => m.type === 'tractor');
   const rows = d.services.map(s => ({ s, st: serviceStatus(s) })).sort((a, b) => (b.st.due - a.st.due) || (b.st.soon - a.st.soon));
   view.innerHTML = `<div class="page"><h1>${t('serviceReminders')}</h1>
-    ${tractors.length ? `<div class="card"><h2>${t('engineHours')}</h2>${tractors.map(m => `<div class="item"><div class="grow t">🚜 ${esc(m.name)}</div>
+    ${tractors.length ? `<div class="card"><h2 data-help="hours">${t('engineHours')}</h2>${tractors.map(m => `<div class="item"><div class="grow t">🚜 ${esc(m.name)}</div>
       <input type="number" min="0" data-h="${m.id}" value="${esc(m.hours ?? '')}" style="width:100px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px;color:#fff;text-align:right"> h</div>`).join('')}</div>` : ''}
     ${!d.machines.length ? `<div class="card plain empty">${t('addMachineFirst')}<div style="margin-top:10px"><button class="btn primary" id="toFarm">${t('sub_tractors')} ›</button></div></div>` : ''}
     ${rows.map(({ s, st }) => {
@@ -79,10 +79,10 @@ function renderFuel(view) {
     return h > 0 ? { m, lph: used / h } : null;
   }).filter(Boolean);
   view.innerHTML = `<div class="page"><h1>${t('sub_fuel')}</h1>
-    <div class="grid3" style="margin-bottom:12px"><div class="stat"><div class="v">${num(liters, 0)} l</div><div class="l">${year}</div></div>
+    <div class="grid3" data-help="fuelStats" style="margin-bottom:12px"><div class="stat"><div class="v">${num(liters, 0)} l</div><div class="l">${year}</div></div>
       <div class="stat"><div class="v">${money(cost)}</div><div class="l">${t('cost')} ${year}</div></div>
       <div class="stat"><div class="v">${yr.length}</div><div class="l">${t('fillUps')}</div></div></div>
-    ${perMachine.length ? `<div class="card"><h2>${t('avgConsumption')}</h2>${perMachine.map(x => `<div class="item"><div class="grow">${esc(x.m.name)}</div><b>${num(x.lph, 1)} l/h</b></div>`).join('')}</div>` : ''}
+    ${perMachine.length ? `<div class="card"><h2 data-help="lph">${t('avgConsumption')}</h2>${perMachine.map(x => `<div class="item"><div class="grow">${esc(x.m.name)}</div><b>${num(x.lph, 1)} l/h</b></div>`).join('')}</div>` : ''}
     <div class="card plain"><ul class="list">${F.length ? F.map(f => `<li class="item clickable" data-f="${f.id}"><div class="grow"><div class="t">${esc(store.byId('machines', f.machineId)?.name || '–')}</div>
       <div class="s">${fmtDate(f.date)}${f.hours ? ' · ' + f.hours + ' h' : ''}</div></div><div style="text-align:right">${num(f.liters, 1)} l<div class="small muted">${f.price ? money(f.liters * f.price) : ''}</div></div></li>`).join('')
       : `<li class="empty">${t('noFuel')}</li>`}</ul></div><button class="fab" id="fAdd">+</button></div>`;
@@ -116,14 +116,14 @@ function renderParts(view, opts) {
   const P = d.partsList;
   view.innerHTML = `<div class="page"><h1>${t('spareParts')}</h1>
     <div class="card"><h2>🛒 ${t('webshop')}</h2><div class="small muted" style="margin:8px 0">${t('webshopHelp')}</div>
-      <a class="btn primary block" href="${esc(S.partsUrl)}" target="_blank" rel="noopener">${t('openWebshop')} ↗</a>
+      <a class="btn primary block" data-help="shop" href="${esc(S.partsUrl)}" target="_blank" rel="noopener">${t('openWebshop')} ↗</a>
       <div class="small muted" style="margin-top:8px">${esc(S.partsUrl)} · <a href="#" id="editShop">${t('change')}</a></div></div>
-    <div class="card"><div class="card-head"><h2>📋 ${t('partsList')}</h2><button class="btn sm" id="pAdd">＋ ${t('add')}</button></div>
+    <div class="card"><div class="card-head"><h2 data-help="partsList">📋 ${t('partsList')}</h2><button class="btn sm" id="pAdd">＋ ${t('add')}</button></div>
       <ul class="list">${P.length ? P.map(p => `<li class="item"><div class="grow clickable" data-p="${p.id}"><div class="t">${esc(p.desc || p.number)}</div>
         <div class="s">${p.number ? '#' + esc(p.number) + ' · ' : ''}${esc(store.byId('machines', p.machineId)?.name || '')}</div></div><div>× ${esc(p.qty || 1)}</div></li>`).join('') : `<li class="empty">${t('noParts')}</li>`}</ul>
       ${P.length ? `<div class="row" style="margin-top:10px"><a class="btn primary grow" style="justify-content:center" id="mailDealer">✉ ${t('sendToDealer')}</a><button class="btn" id="pClear">${t('clearAll')}</button></div>` : ''}
       <div class="small muted" style="margin-top:8px">${t('dealerEmail')}: ${esc(S.dealerEmail || '–')} · <a href="#" id="editDealer">${t('change')}</a></div></div>
-    <div class="card plain"><h2>${t('fleetInfo')}</h2>${d.machines.length ? d.machines.map(m => `<div class="item clickable" data-m="${m.id}"><div>${m.type === 'tractor' ? '🚜' : '⚙️'}</div><div class="grow">
+    <div class="card plain"><h2 data-help="fleetInfo">${t('fleetInfo')}</h2>${d.machines.length ? d.machines.map(m => `<div class="item clickable" data-m="${m.id}"><div>${m.type === 'tractor' ? '🚜' : '⚙️'}</div><div class="grow">
       <div class="t">${esc(m.name)}</div><div class="s">${esc([m.make, m.model, m.year].filter(Boolean).join(' '))}${m.serial ? ' · S/N ' + esc(m.serial) : ''}</div></div><span>›</span></div>`).join('') : `<div class="empty">${t('addMachineFirst')}</div>`}</div></div>`;
   const editSetting = (key, label, type) => openSheet(label, `<form class="form" id="es">${field(label, 'v', S[key], type)}<button class="btn primary block">${t('save')}</button></form>`,
     { onMount: s => $('#es', s).onsubmit = e => { e.preventDefault(); S[key] = formData(e.target).v; store.save(); closeSheet(); rerender(); } });

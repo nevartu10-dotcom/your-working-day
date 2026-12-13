@@ -4,6 +4,7 @@ import { $, esc, openSheet, closeSheet, field, select, formData, toast, fmtDateT
 import { destroyMap } from './map.js';
 import { geocode, refreshMarkets, marketServer } from './services.js';
 import { startGeoWatch, checkReminders } from './engine.js';
+import { initHelp } from './help.js';
 
 import today from './pages/today.js';
 import farm from './pages/farm.js';
@@ -179,6 +180,7 @@ function translateSeeds() {
 // ---------- Boot ----------
 function boot() {
   if (isFresh) translateSeeds();
+  initHelp();
   $('#btnNotif').onclick = openNotifications;
   $('#btnProfile').onclick = openProfile;
   window.addEventListener('hashchange', render);
