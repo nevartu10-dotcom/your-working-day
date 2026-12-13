@@ -6,7 +6,7 @@ import { lang } from './i18n.js';
 // [screen(s), selector, help key]. Screens: 'tabs' (top bar + tab bars, on every page), '<tab>/<sub>' pages,
 // 'sheet' (any open card / form – selectors only match what that card contains).
 const TARGETS = [
-  ['tabs', '#btnHelp', 'helpBtn'], ['sheet', '.sheet-help', 'helpBtn'], ['tabs', '#btnNotif', 'notif'], ['tabs', '#btnProfile', 'profile'],
+  ['tabs', '#btnNotif', 'notif'], ['tabs', '#btnProfile', 'profile'],
   ['tabs', '#subnav', 'subnav'], ['tabs', '#tabbar', 'tabbar'],
   // Today
   ['today/day', '[data-help="greeting"]', 'greeting'], ['today/day', '#setHome', 'setHome'], ['today/day', '[data-help="timers"]', 'timers'],
