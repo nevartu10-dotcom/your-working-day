@@ -134,7 +134,7 @@ async function loadNews(view) {
     const n = await getNews();
     if (!card.isConnected) return;
     card.innerHTML = `<div class="card-head"><h2 data-help="news">📰 ${t('farmNews')}</h2><a class="small muted" href="${esc(n.more)}" target="_blank" rel="noopener">${t('more')} ›</a></div>
-      ${n.items.length ? n.items.map(i => `<a class="news-item" href="${esc(i.link)}" target="_blank" rel="noopener"><div>${esc(i.title)}</div><div class="s">${i.date ? fmtDate(i.date.replace(' ', 'T')) : ''}</div></a>`).join('') : `<div class="muted">${t('noNews')}</div>`}`;
+      ${n.items.length ? n.items.map(i => `<a class="news-item" href="${esc(i.link)}" target="_blank" rel="noopener"><div>${esc(i.title)}</div><div class="s">${[i.date ? fmtDate(i.date.replace(' ', 'T')) : '', esc(i.source || '')].filter(Boolean).join(' · ')}</div></a>`).join('') : `<div class="muted">${t('noNews')}</div>`}`;
   } catch {
     if (!card.isConnected) return;
     card.innerHTML = `<h2 data-help="news">📰 ${t('farmNews')}</h2><div class="muted small" style="margin-top:8px">${t('newsFailed')}</div>`;

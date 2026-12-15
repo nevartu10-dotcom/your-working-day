@@ -110,7 +110,14 @@ export async function getNews() {
   const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${cfg.hl}&gl=${cfg.gl}&ceid=${cfg.gl}:${cfg.hl.split('-')[0]}`;
   const j = await cachedJson(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, 60 * 60e3);
   if (j.status && j.status !== 'ok') throw new Error(j.message || 'news error');
-  return { items: (j.items || []).slice(0, 8).map(i => ({ title: i.title, link: i.link, date: i.pubDate, source: i.author || '' })), more: rss.replace('/rss/', '/') };
+  // Google News titles end with " - Source name"; split it off so the source can be shown next to the date.
+  const split = i => {
+    const title = String(i.title || ''), cut = title.lastIndexOf(' - ');
+    const fromTitle = cut > 0 ? title.slice(cut + 3).trim() : '';
+    const source = (typeof i.source === 'string' ? i.source : i.source?.title) || fromTitle || i.author || '';
+    return { title: fromTitle && source === fromTitle ? title.slice(0, cut).trim() : title, source };
+  };
+  return { items: (j.items || []).slice(0, 8).map(i => ({ ...split(i), link: i.link, date: i.pubDate })), more: rss.replace('/rss/', '/') };
 }
 
 // ---------- Commodity market data (API Ninjas, free plan = last daily settlement) ----------
