@@ -192,6 +192,12 @@ table.inv td.r, table.inv th.r { text-align: right; }
 .cert { background: #fff; color: #000; border: 6px double var(--red); border-radius: 6px; padding: 22px; text-align: center; }
 .cert h2 { color: var(--red); }
 
+/* ---------- Wide screens: keep bottom bars and floating buttons in line with the centred content ---------- */
+.tabbar > .tab:first-child, .subnav > .subtab:first-child { margin-left: auto; }
+.tabbar > .tab:last-child, .subnav > .subtab:last-child { margin-right: auto; }
+.page .fab { right: max(16px, calc(50vw - 380px + 16px)); }
+.help-close { left: max(12px, calc(50vw - 380px + 12px)) !important; }
+
 /* ---------- Built-in help: "?" button, rings and speech bubbles (same behaviour as Prepvoy) ---------- */
 .help-btn svg.q { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .help-btn[aria-pressed="true"] { background: var(--red); color: #fff; }
