@@ -196,6 +196,8 @@ table.inv td.r, table.inv th.r { text-align: right; }
 .tabbar > .tab:first-child, .subnav > .subtab:first-child { margin-left: auto; }
 .tabbar > .tab:last-child, .subnav > .subtab:last-child { margin-right: auto; }
 .page .fab { right: max(16px, calc(50vw - 380px + 16px)); }
+/* Top bar: logo and icons line up with the edges of the page content (760 px column, 14 px padding) */
+.topbar { padding-left: max(16px, calc(50% - 380px + 14px)); padding-right: max(12px, calc(50% - 380px + 5px)); }
 .help-close { left: max(12px, calc(50vw - 380px + 12px)) !important; }
 
 /* ---------- Built-in help: "?" button, rings and speech bubbles (same behaviour as Prepvoy) ---------- */
